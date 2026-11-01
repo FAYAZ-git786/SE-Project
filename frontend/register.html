@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <meta name="description" content="AuraFit — thoughtful finds for your everyday style">
+    <title>Create your account | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header id="site-header"></header>
+    <main class="wrap page">
+        <section class="authwrap">
+            <div class="authside">
+                <div><span class="eyebrow">Make it yours</span>
+                    <h1>Your next favourite is waiting.</h1>
+                    <p>Create an account to keep your shopping experience in one place.</p>
+                </div>
+                <ul>
+                    <li><b>✓</b> Save your shopping cart</li>
+                    <li><b>✓</b> Keep track of orders</li>
+                    <li><b>✓</b> Discover fresh picks</li>
+                </ul>
+            </div>
+            <div class="authcard"><span class="eyebrow">Join AuraFit</span>
+                <h2>Create account</h2>
+                <p class="sub">Just a few details and you're in.</p>
+                <div id="msg" class="alert" hidden></div>
+                <form id="regForm">
+                    <div class="f"><label for="name">Full name</label><input id="name" required placeholder="Your name">
+                    </div>
+                    <div class="f"><label for="email">Email address</label><input id="email" type="email" required
+                            placeholder="you@example.com"></div>
+                    <div class="f"><label for="password">Create password</label>
+                        <div class="pwrow"><input id="password" type="password" required minlength="6"
+                                placeholder="6+ characters, with a number"><button type="button"
+                                id="toggle">Show</button></div>
+                        <div class="strength"><i id="bar"></i></div>
+                    </div>
+                    <div class="f"><label for="confirm">Confirm password</label><input id="confirm" type="password"
+                            required placeholder="Repeat your password"></div><button class="btn full"
+                        type="submit">Create my account ↗</button>
+                </form>
+                <p class="alt">Already have an account? <a href="login.html">Log in</a></p>
+            </div>
+        </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/register.js"></script>
+</body>
+
+</html>

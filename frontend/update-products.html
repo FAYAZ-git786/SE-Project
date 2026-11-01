@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <title>Update product list | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="wrap page" style="max-width:860px">
+        <a class="brand" href="index.html" style="margin-bottom:28px"><img class="logo" src="assets/logo-icon.png" alt="" width="40" height="40"><span>Aura<em>Fit</em></span></a>
+        <div class="pagehead"><span class="eyebrow">Owner tool &middot; optional</span>
+            <h1>Update product list.</h1>
+            <p class="lead">Use this <b>before you upload the site</b> (or send the folder to someone). It copies the products from your 7 category pages into <b>js/products.js</b>, the list that visitors see. On your own computer you don't need it: edited category pages update the site automatically once you open them.</p>
+        </div>
+
+        <section class="panel">
+            <h2>3 easy steps</h2>
+            <ol style="padding-left:20px;display:grid;gap:10px;color:var(--muted);margin-bottom:22px">
+                <li>Click the button and choose your whole <b>AuraFit project folder</b>.</li>
+                <li>Check the list. A typo in a category page is shown in red.</li>
+                <li>Click <b>Download products.js</b> and save it inside the project's <b>js</b> folder, replacing the old <b>products.js</b>.</li>
+            </ol>
+            <label class="btn" for="folder">Choose project folder</label>
+            <input id="folder" type="file" webkitdirectory directory multiple hidden>
+            <div id="out" style="margin-top:26px" hidden></div>
+        </section>
+        <p class="note" style="margin-top:14px">Your files are read in this browser only &mdash; nothing is uploaded anywhere.
+            Prefer the command line? Run <code>node build-products.js</code> in the project folder.</p>
+    </main>
+
+    <script>
+        /* Keep this logic identical to build-products.js */
+        const CATEGORIES = [
+            { name: "Electronics", file: "electronics.html" }, { name: "Clothing", file: "clothing.html" },
+            { name: "Shoes", file: "shoes.html" }, { name: "Jewelry", file: "jewelry.html" },
+            { name: "Home", file: "home-decor.html" }, { name: "Beauty", file: "beauty.html" },
+            { name: "Accessories", file: "accessories.html" }
+        ];
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const clean = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+        const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : NaN; };
+        const decode = s => s.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+            .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, "&");
+        const attr = (str, name) => {
+            const m = str.match(new RegExp("(?:^|\\s)" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "i"));
+            return m ? (m[1] !== undefined ? m[1] : m[2]) : null;
+        };
+
+        function parseCategory(html, cat) {
+            const items = [], errors = [], seen = {};
+            const sec = html.match(/<section[^>]*\bid=["']products["'][^>]*>([\s\S]*?)<\/section>/i);
+            if (!sec) return { items, errors: [`${cat.file}: could not find <section id="products">.`] };
+            const re = /<article\b([^>]*)>([\s\S]*?)<\/article>/gi;
+            let m, i = 0;
+            while ((m = re.exec(sec[1]))) {
+                i++;
+                const a = m[1], inner = m[2];
+                const id = clean(attr(a, "id"));
+                const label = `${cat.file}: product ${i}` + (id ? ` (id "${id}")` : "");
+                const img = inner.match(/<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+                const h3 = inner.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i), p = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+                const name = clean(h3 && decode(h3[1])), image = clean(img && (img[1] !== undefined ? img[1] : img[2]));
+                const price = num(attr(a, "data-price")), old = num(attr(a, "data-old-price"));
+                const problems = [];
+                if (!id) problems.push('it has no id="..."'); else if (seen[id]) problems.push("this id is already used on this page");
+                if (!name) problems.push("it has no <h3> name");
+                if (!image) problems.push('it has no <img src="..."> image');
+                if (!isFinite(price)) problems.push("data-price must be a number");
+                if (problems.length) { errors.push(`${label}: ${problems.join("; ")}.`); continue; }
+                seen[id] = 1;
+                items.push({
+                    id, cat: cat.name, name, price, oldPrice: isFinite(old) && old > price ? old : 0,
+                    image, desc: clean(p && decode(p[1])),
+                    featured: attr(a, "data-featured") === "true", inStock: attr(a, "data-in-stock") !== "false"
+                });
+            }
+            return { items, errors };
+        }
+
+        function render(products, builtAt) {
+            return `/* AUTO-GENERATED — do not edit this file by hand.
+   It is a snapshot of the 7 category pages (electronics.html ...). To refresh it, run build-products.js
+   or open update-products.html. */
+const SNAPSHOT_BUILT = ${builtAt};
+const SNAPSHOT = [
+${products.map(p => JSON.stringify(p)).join(",\n")}
+];
+`;
+        }
+
+        const out = document.getElementById("out");
+        document.getElementById("folder").addEventListener("change", async ev => {
+            out.hidden = false;
+            const byName = {};
+            for (const f of ev.target.files) {
+                const parts = (f.webkitRelativePath || "").split("/");
+                if (parts.length === 2) byName[parts[1]] = f;       // files directly inside the chosen folder
+            }
+            const all = [], errors = [], owner = {};
+            for (const cat of CATEGORIES) {
+                if (!byName[cat.file]) { errors.push(`${cat.file}: file not found. Choose the main AuraFit project folder.`); continue; }
+                const r = parseCategory(await byName[cat.file].text(), cat);
+                errors.push(...r.errors);
+                for (const p of r.items) {
+                    if (owner[p.id]) errors.push(`${cat.file}: id "${p.id}" is also used in ${owner[p.id]}. Every product needs its own id.`);
+                    else { owner[p.id] = cat.file; all.push(p); }
+                }
+            }
+            const fmt = n => "Rs " + Math.round(n).toLocaleString("en-PK");
+            const rows = all.map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.cat)}</td><td>${fmt(p.price)}</td><td>${p.inStock ? "In stock" : "Out of stock"}</td></tr>`).join("");
+            out.innerHTML =
+                (errors.length ? `<div class="alert err"><b>Fix these first:</b><br>${errors.map(esc).join("<br>")}</div>` : "") +
+                `<div class="alert ${errors.length ? "" : "ok"}">${all.length} product${all.length === 1 ? "" : "s"} read from your category pages.</div>` +
+                (errors.length ? "" : `<button class="btn" id="dl" type="button" style="margin-bottom:22px">Download products.js ↓</button>`) +
+                (all.length ? `<div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody>${rows}</tbody></table></div>` : "");
+            const dl = document.getElementById("dl");
+            if (dl) dl.addEventListener("click", () => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([render(all, Date.now())], { type: "text/javascript" }));
+                a.download = "products.js"; document.body.appendChild(a); a.click(); a.remove();
+            });
+        });
+    </script>
+</body>
+
+</html>

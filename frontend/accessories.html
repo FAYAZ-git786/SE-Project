@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <meta name="description" content="Accessories — The finishing touch | AuraFit">
+    <title>Accessories | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-category="Accessories">
+    <header id="site-header"></header>
+    <main class="wrap page">
+        <div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+            <h1>Accessories.</h1>
+            <p class="lead">The finishing touch.</p>
+        </div>
+        <div id="catnav"></div>
+
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="36100" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="IMAGE LINK YAHAN">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+        <section class="grid" id="products">
+
+        <article class="product" id="p61" data-price="33600" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=85">
+            <h3>Minimal Leather Handbag</h3>
+            <p>A minimal handbag with enough room for your daily essentials.</p>
+        </article>
+
+        <article class="product" id="p62" data-price="22100" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=85">
+            <h3>Tinted Everyday Sunglasses</h3>
+            <p>Tinted sunglasses with a classic frame that suit almost every face.</p>
+        </article>
+
+        <article class="product" id="p63" data-price="18200" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=800&q=85">
+            <h3>Classic Leather Wallet</h3>
+            <p>A slim leather wallet with card slots and a neat, durable finish.</p>
+        </article>
+
+        <article class="product" id="p64" data-price="6700" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=85">
+            <h3>Canvas Tote Bag</h3>
+            <p>A roomy canvas tote for shopping, work and everyday errands.</p>
+        </article>
+
+        <article class="product" id="p65" data-price="19300" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=85">
+            <h3>Everyday Backpack</h3>
+            <p>A comfortable backpack with padded straps and space for a laptop.</p>
+        </article>
+
+        <article class="product" id="p66" data-price="8100" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=85">
+            <h3>Silk Hair Scarf</h3>
+            <p>A soft silk-feel scarf for your hair, bag or neck.</p>
+        </article>
+
+        <article class="product" id="p67" data-price="9800" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1624222247344-550fb8b2bda3?auto=format&fit=crop&w=800&q=85">
+            <h3>Classic Belt</h3>
+            <p>A classic belt with a sturdy buckle to finish any outfit.</p>
+        </article>
+
+        <article class="product" id="p68" data-price="11200" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=85">
+            <h3>Travel Pouch Set</h3>
+            <p>A handy set of pouches to organise chargers, toiletries and small items.</p>
+        </article>
+
+        <article class="product" id="p69" data-price="7000" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=85">
+            <h3>Compact Card Holder</h3>
+            <p>A compact card holder that fits easily in a pocket or small bag.</p>
+        </article>
+
+        <article class="product" id="p70" data-price="26600" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=85">
+            <h3>Weekend Duffle Bag</h3>
+            <p>A spacious duffle bag for weekend trips and gym sessions.</p>
+        </article>
+
+        </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/category.js"></script>
+</body>
+
+</html>

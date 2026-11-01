@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <meta name="description" content="Beauty — Glow rituals for every day | AuraFit">
+    <title>Beauty | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-category="Beauty">
+    <header id="site-header"></header>
+    <main class="wrap page">
+        <div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+            <h1>Beauty.</h1>
+            <p class="lead">Glow rituals for every day.</p>
+        </div>
+        <div id="catnav"></div>
+
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="36100" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="IMAGE LINK YAHAN">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+        <section class="grid" id="products">
+
+        <article class="product" id="p51" data-price="13450" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=85">
+            <h3>Hydrating Skin Care Set</h3>
+            <p>A hydrating skin care set for a simple daily routine, from cleanse to moisturise.</p>
+        </article>
+
+        <article class="product" id="p52" data-price="5050" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=800&q=85">
+            <h3>Daily Face Cleanser</h3>
+            <p>A gentle daily face cleanser that removes dirt without drying your skin.</p>
+        </article>
+
+        <article class="product" id="p53" data-price="7300" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=85">
+            <h3>Moisturizing Cream</h3>
+            <p>A rich moisturizing cream that keeps skin soft and comfortable all day.</p>
+        </article>
+
+        <article class="product" id="p54" data-price="8950" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=800&q=85">
+            <h3>Vitamin C Serum</h3>
+            <p>A brightening vitamin C serum for a fresh, even-looking glow.</p>
+        </article>
+
+        <article class="product" id="p55" data-price="6150" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=85">
+            <h3>Lip Tint Duo</h3>
+            <p>Two soft lip tints for a natural flush of colour.</p>
+        </article>
+
+        <article class="product" id="p56" data-price="10100" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=85">
+            <h3>Makeup Brush Set</h3>
+            <p>A soft makeup brush set for smooth blending, from face to eyes.</p>
+        </article>
+
+        <article class="product" id="p57" data-price="4500" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1600428853876-fb5a850b444f?auto=format&fit=crop&w=800&q=85">
+            <h3>Gentle Body Lotion</h3>
+            <p>A light body lotion that absorbs quickly and leaves skin smooth.</p>
+        </article>
+
+        <article class="product" id="p58" data-price="7850" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=800&q=85">
+            <h3>Hair Care Essentials</h3>
+            <p>Everyday shampoo and conditioner essentials for clean, soft hair.</p>
+        </article>
+
+        <article class="product" id="p59" data-price="3900" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=800&q=85">
+            <h3>Face Mask Pack</h3>
+            <p>A pack of face masks for a quick at-home skin treat.</p>
+        </article>
+
+        <article class="product" id="p60" data-price="5600" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=85">
+            <h3>Everyday Sunscreen</h3>
+            <p>A lightweight everyday sunscreen that protects without feeling greasy.</p>
+        </article>
+
+        </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/category.js"></script>
+</body>
+
+</html>

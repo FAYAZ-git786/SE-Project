@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <meta name="description" content="Electronics — Gadgets that earn their desk space | AuraFit">
+    <title>Electronics | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-category="Electronics">
+    <header id="site-header"></header>
+    <main class="wrap page">
+        <div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+            <h1>Electronics.</h1>
+            <p class="lead">Gadgets that earn their desk space.</p>
+        </div>
+        <div id="catnav"></div>
+
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="36100" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="IMAGE LINK YAHAN">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+        <section class="grid" id="products">
+
+        <article class="product" id="p1" data-price="36100" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85">
+            <h3>Studio Wireless Headphones</h3>
+            <p>Over-ear wireless headphones with rich, balanced sound and soft cushions for long listening sessions.</p>
+        </article>
+
+        <article class="product" id="p2" data-price="55700" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85">
+            <h3>Everyday Smart Watch</h3>
+            <p>A slim smart watch that tracks your steps, heart rate and notifications all day long.</p>
+        </article>
+
+        <article class="product" id="p3" data-price="97700" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=85">
+            <h3>Compact Digital Camera</h3>
+            <p>Pocket-sized digital camera with a sharp lens, perfect for travel, family moments and daily shots.</p>
+        </article>
+
+        <article class="product" id="p4" data-price="16500" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=85">
+            <h3>Bluetooth Speaker</h3>
+            <p>Portable Bluetooth speaker with punchy bass and a compact body you can carry anywhere.</p>
+        </article>
+
+        <article class="product" id="p5" data-price="24900" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=800&q=85">
+            <h3>Wireless Earbuds</h3>
+            <p>True wireless earbuds with a snug fit, clear calls and a handy charging case.</p>
+        </article>
+
+        <article class="product" id="p6" data-price="30500" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=85">
+            <h3>Mechanical Keyboard</h3>
+            <p>Tactile mechanical keyboard with a satisfying click, built for fast typing and gaming.</p>
+        </article>
+
+        <article class="product" id="p7" data-price="13700" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=85">
+            <h3>Gaming Mouse</h3>
+            <p>Precise, responsive gaming mouse with a comfortable grip and adjustable DPI.</p>
+        </article>
+
+        <article class="product" id="p8" data-price="9800" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1609592806596-b43bada2f1a1?auto=format&fit=crop&w=800&q=85">
+            <h3>Portable Power Bank</h3>
+            <p>Slim power bank that gives your phone extra charges when you are on the move.</p>
+        </article>
+
+        <article class="product" id="p9" data-price="8100" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?auto=format&fit=crop&w=800&q=85">
+            <h3>Tablet Stand</h3>
+            <p>Sturdy adjustable stand that holds your tablet or phone at a comfortable viewing angle.</p>
+        </article>
+
+        <article class="product" id="p10" data-price="64100" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acd?auto=format&fit=crop&w=800&q=85">
+            <h3>Desk Monitor</h3>
+            <p>Crisp desk monitor with slim bezels for work, study and movies.</p>
+        </article>
+
+        </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/category.js"></script>
+</body>
+
+</html>

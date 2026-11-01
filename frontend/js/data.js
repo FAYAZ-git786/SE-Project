@@ -1,0 +1,23 @@
+/* AuraFit catalog helpers + categories.
+   Each category has its own page (see `file`) that holds its 10 products; js/catalog.js builds the PRODUCTS list from them. */
+const IMG = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=85`;
+
+const CATS = [
+  { name: "Electronics", file: "electronics.html", blurb: "Gadgets that earn their desk space", cover: "1498049794561-7780e7231661" },
+  { name: "Clothing", file: "clothing.html", blurb: "Easy layers, made to be worn", cover: "1483985988355-763728e1935b" },
+  { name: "Shoes", file: "shoes.html", blurb: "From first step to last light", cover: "1542291026-7eec264c27ff" },
+  { name: "Jewelry", file: "jewelry.html", blurb: "Small shine, big mood", cover: "1617038220319-276d3cfab638" },
+  { name: "Home", file: "home-decor.html", blurb: "Soft corners, calm rooms", cover: "1494438639946-1ebd1d20bf85" },
+  { name: "Beauty", file: "beauty.html", blurb: "Glow rituals for every day", cover: "1608248543803-ba4f8c70ae0b" },
+  { name: "Accessories", file: "accessories.html", blurb: "The finishing touch", cover: "1584917865442-de89df76afd3" }
+];
+
+/* Currency: all prices are in PKR */
+const money = n => "Rs " + Math.round(Number(n)).toLocaleString("en-PK");
+
+/* Look a product up by id (PRODUCTS comes from js/catalog.js) */
+const byId = id => PRODUCTS.find(p => p.id === id);
+
+/* Image paths: full links (https://...) are used as-is; anything else is treated as a path from the
+   project folder (e.g. assets/products/shoe.jpg). */
+const imgSrc = s => /^(https?:|data:|\/)/i.test(s) ? s : (document.documentElement.dataset.base || "") + s;

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#09080e">
+    <meta name="description" content="Clothing — Easy layers, made to be worn | AuraFit">
+    <title>Clothing | AuraFit</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-category="Clothing">
+    <header id="site-header"></header>
+    <main class="wrap page">
+        <div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+            <h1>Clothing.</h1>
+            <p class="lead">Easy layers, made to be worn.</p>
+        </div>
+        <div id="catnav"></div>
+
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="36100" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="IMAGE LINK YAHAN">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+        <section class="grid" id="products">
+
+        <article class="product" id="p11" data-price="12600" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=85">
+            <h3>Soft Knit Everyday Sweater</h3>
+            <p>A soft knit sweater that keeps you warm without the bulk. Easy to layer, easy to love.</p>
+        </article>
+
+        <article class="product" id="p12" data-price="24900" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=800&q=85">
+            <h3>Classic Denim Jacket</h3>
+            <p>A timeless denim jacket with a relaxed fit that goes with almost everything.</p>
+        </article>
+
+        <article class="product" id="p13" data-price="7000" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=85">
+            <h3>Relaxed Cotton T-Shirt</h3>
+            <p>Breathable cotton t-shirt with a relaxed fit for everyday comfort.</p>
+        </article>
+
+        <article class="product" id="p14" data-price="15400" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=85">
+            <h3>Linen Button Shirt</h3>
+            <p>Light linen shirt that stays cool in warm weather and looks sharp when dressed up.</p>
+        </article>
+
+        <article class="product" id="p15" data-price="13700" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=85">
+            <h3>Everyday Hoodie</h3>
+            <p>A cosy hoodie with a soft inner layer, made for lazy days and cool evenings.</p>
+        </article>
+
+        <article class="product" id="p16" data-price="16500" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1506629905607-d9b1a6a3c2c6?auto=format&fit=crop&w=800&q=85">
+            <h3>Wide-Leg Trousers</h3>
+            <p>Flowy wide-leg trousers with a comfortable waist and an effortless drape.</p>
+        </article>
+
+        <article class="product" id="p17" data-price="18200" data-old-price="0" data-featured="true" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=85">
+            <h3>Summer Floral Dress</h3>
+            <p>A light floral dress with a flattering shape, ideal for summer outings.</p>
+        </article>
+
+        <article class="product" id="p18" data-price="27700" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=85">
+            <h3>Casual Blazer</h3>
+            <p>A relaxed blazer that smartens up jeans or trousers in seconds.</p>
+        </article>
+
+        <article class="product" id="p19" data-price="9800" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1625910513413-5fc1e6e7f8f4?auto=format&fit=crop&w=800&q=85">
+            <h3>Classic Polo Shirt</h3>
+            <p>Classic polo shirt in soft cotton, smart enough for work and easy enough for weekends.</p>
+        </article>
+
+        <article class="product" id="p20" data-price="16500" data-old-price="0" data-featured="false" data-in-stock="true">
+            <img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=85">
+            <h3>Cozy Cardigan</h3>
+            <p>An easy button-up cardigan to throw on over anything when the weather turns.</p>
+        </article>
+
+        </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/category.js"></script>
+</body>
+
+</html>
