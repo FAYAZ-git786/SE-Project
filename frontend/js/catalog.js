@@ -9,7 +9,7 @@
    The newer of the two wins. */
 function decorate(p) {
   const c = CATS.find(c => c.name === p.cat) || CATS[0];
-  return { ...p, url: c.file + "#" + p.id, fallback: IMG(c.cover) };
+  return { ...p, url: c.file + "#" + p.id, fallback: "assets/products/" + p.id + ".svg" };
 }
 
 let PRODUCTS = [];

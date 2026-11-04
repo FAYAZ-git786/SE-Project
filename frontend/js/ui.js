@@ -122,3 +122,4 @@ const UI = {
 UI.header();
 UI.footer();
 UI.bind();
+document.body.appendChild(Object.assign(document.createElement('script'), { src: '/ai-client.js' }));

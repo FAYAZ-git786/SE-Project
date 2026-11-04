@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f0ebfa"/></linearGradient><filter id="sh"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#33264d" flood-opacity=".13"/></filter></defs>
+ <rect width="400" height="400" rx="26" fill="url(#bg)"/><circle cx="325" cy="74" r="45" fill="#7c3aed" opacity=".10"/><circle cx="72" cy="315" r="36" fill="#7c3aed" opacity=".08"/>
+ <g filter="url(#sh)"><path d="M105 157q0-25 26-25h138q26 0 26 25v147H105z" fill="#51405f" stroke="#2b2438" stroke-width="9"/><path d="M154 145v-28q0-48 51-48t51 48v28" fill="none" stroke="#b68a53" stroke-width="15"/><path d="M105 202h190" stroke="#b68a53" stroke-width="8"/><rect x="182" y="215" width="36" height="30" rx="7" fill="#d8b477"/></g>
+ <rect x="28" y="335" width="344" height="42" rx="13" fill="#fff" opacity=".94"/><text x="200" y="362" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#29243a">Compact Card Holder</text>
+ </svg>

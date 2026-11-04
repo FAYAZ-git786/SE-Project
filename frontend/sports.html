@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#09080e" name="theme-color"/>
+<meta content="Sports — Move better, feel stronger | AuraFit" name="description"/>
+<title>Sports | AuraFit</title>
+<link href="assets/favicon.png" rel="icon" type="image/png"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body data-category="Sports">
+<header id="site-header"></header>
+<main class="wrap page">
+<div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+<h1>Sports.</h1>
+<p class="lead">Move better, feel stronger.</p>
+</div>
+<div id="catnav"></div>
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="15000" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&amp;fit=crop&amp;w=800&amp;q=85">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+<section class="grid" id="products">
+<article class="product" data-featured="true" data-in-stock="true" data-old-price="0" data-price="2800" id="p211">
+<img alt="Yoga Mat" decoding="async" loading="lazy" src="https://images.pexels.com/photos/35024356/pexels-photo-35024356.jpeg?cs=srgb&amp;dl=pexels-zeynep-tekin-1462737863-35024356.jpg&amp;fm=jpg"/>
+<h3>Yoga Mat</h3>
+<p>A supportive exercise mat for yoga, stretching and home workouts.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3500" id="p212">
+<img alt="Dumbbell Pair" decoding="async" loading="lazy" src="https://images.pexels.com/photos/6740821/pexels-photo-6740821.jpeg?cs=srgb&amp;dl=pexels-mikhail-nilov-6740821.jpg&amp;fm=jpg"/>
+<h3>Dumbbell Pair</h3>
+<p>A practical pair of hand weights for strength training.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1200" id="p213">
+<img alt="Sports Water Bottle" decoding="async" loading="lazy" src="https://images.pexels.com/photos/5184684/pexels-photo-5184684.jpeg?cs=srgb&amp;dl=pexels-tima-miroshnichenko-5184684.jpg&amp;fm=jpg"/>
+<h3>Sports Water Bottle</h3>
+<p>A reusable bottle to keep you hydrated during workouts.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1500" id="p214">
+<img alt="Fitness Resistance Bands" decoding="async" loading="lazy" src="https://images.pexels.com/photos/31012869/pexels-photo-31012869.jpeg?cs=srgb&amp;dl=pexels-marcia-salido-346903577-31012869.jpg&amp;fm=jpg"/>
+<h3>Fitness Resistance Bands</h3>
+<p>Versatile resistance bands for warm-ups and strength exercises.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1800" id="p215">
+<img alt="Training Gym Gloves" decoding="async" loading="lazy" src="https://images.pexels.com/photos/39225030/pexels-photo-39225030.jpeg?cs=srgb&amp;dl=pexels-brian-silva-2158909901-39225030.jpg&amp;fm=jpg"/>
+<h3>Training Gym Gloves</h3>
+<p>Comfortable workout gloves for a secure grip.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="900" id="p216">
+<img alt="Jump Rope" decoding="async" loading="lazy" src="https://images.pexels.com/photos/17723969/pexels-photo-17723969.jpeg?cs=srgb&amp;dl=pexels-israwmx-17723969.jpg&amp;fm=jpg"/>
+<h3>Jump Rope</h3>
+<p>A lightweight skipping rope for cardio and warm-ups.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3200" id="p218">
+<img alt="Workout Duffel" decoding="async" loading="lazy" src="https://images.pexels.com/photos/30864601/pexels-photo-30864601.jpeg?cs=srgb&amp;dl=pexels-rodrigo-ortega-2044210904-30864601.jpg&amp;fm=jpg"/>
+<h3>Workout Duffel</h3>
+<p>A practical gym bag for your training essentials.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="700" id="p219">
+<img alt="Sports Sweat Towel" decoding="async" loading="lazy" src="https://images.pexels.com/photos/257970/pexels-photo-257970.jpeg?cs=srgb&amp;dl=pexels-pixabay-257970.jpg&amp;fm=jpg"/>
+<h3>Sports Sweat Towel</h3>
+<p>A soft quick-use towel for gym sessions and outdoor activities.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="2400" id="p220">
+<img alt="Exercise Foam Roller" decoding="async" loading="lazy" src="https://images.pexels.com/photos/35214651/pexels-photo-35214651.jpeg?cs=srgb&amp;dl=pexels-ridwan-nugraha-692540814-35214651.jpg&amp;fm=jpg"/>
+<h3>Exercise Foam Roller</h3>
+<p>A foam roller for post-workout stretching and recovery.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="4200" id="p237">
+<img alt="Adjustable Kettlebell" decoding="async" loading="lazy" src="https://images.pexels.com/photos/24194315/pexels-photo-24194315.jpeg?cs=srgb&amp;dl=pexels-maria-ravanelli-1035698516-24194315.jpg&amp;fm=jpg"/>
+<h3>Adjustable Kettlebell</h3>
+<p>A versatile weight for strength and conditioning workouts.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1300" id="p238">
+<img alt="Running Waist Belt" decoding="async" loading="lazy" src="https://images.pexels.com/photos/27152938/pexels-photo-27152938.jpeg?cs=srgb&amp;dl=pexels-omerderinyar-27152938.jpg&amp;fm=jpg"/>
+<h3>Running Waist Belt</h3>
+<p>A lightweight running belt for carrying keys and small essentials.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="900" id="p239">
+<img alt="Sports Training Cones" decoding="async" loading="lazy" src="https://images.pexels.com/photos/4931355/pexels-photo-4931355.jpeg?cs=srgb&amp;dl=pexels-maria-varshavskaya-3289186-4931355.jpg&amp;fm=jpg"/>
+<h3>Sports Training Cones</h3>
+<p>Training cones for agility drills and footwork practice.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1000" id="p240">
+<img alt="Fitness Yoga Block" decoding="async" loading="lazy" src="https://images.pexels.com/photos/10321673/pexels-photo-10321673.jpeg?cs=srgb&amp;dl=pexels-hypo-c-1699268-10321673.jpg&amp;fm=jpg"/>
+<h3>Fitness Yoga Block</h3>
+<p>A supportive yoga block for balance, stretching and flexibility.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1200" id="p242">
+<img alt="Sports Ankle Support" decoding="async" loading="lazy" src="https://images.pexels.com/photos/15789282/pexels-photo-15789282.jpeg?cs=srgb&amp;dl=pexels-kaleebooo-15789282.jpg&amp;fm=jpg"/>
+<h3>Sports Ankle Support</h3>
+<p>A comfortable support sleeve for training and everyday movement.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="5200" id="p217">
+<img alt="Lightweight Jogging Shoes" decoding="async" loading="lazy" src="assets/products/p217.svg"/>
+<h3>Lightweight Jogging Shoes</h3>
+<p>Lightweight Jogging Shoes - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3500" id="p241">
+<img alt="Gym Backpack" decoding="async" loading="lazy" src="assets/products/p241.svg"/>
+<h3>Gym Backpack</h3>
+<p>Gym Backpack - good quality, everyday use.</p>
+</article>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/products.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/search.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/category.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#09080e" name="theme-color"/>
+<meta content="Bags — Carry your day in style | AuraFit" name="description"/>
+<title>Bags | AuraFit</title>
+<link href="assets/favicon.png" rel="icon" type="image/png"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body data-category="Bags">
+<header id="site-header"></header>
+<main class="wrap page">
+<div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+<h1>Bags.</h1>
+<p class="lead">Carry your day in style.</p>
+</div>
+<div id="catnav"></div>
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="15000" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&amp;fit=crop&amp;w=800&amp;q=85">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+<section class="grid" id="products">
+<article class="product" data-featured="true" data-in-stock="true" data-old-price="0" data-price="2200" id="p201">
+<img alt="Everyday Canvas Tote" decoding="async" loading="lazy" src="https://images.pexels.com/photos/6309933/pexels-photo-6309933.jpeg?cs=srgb&amp;dl=pexels-furkanfdemir-6309933.jpg&amp;fm=jpg"/>
+<h3>Everyday Canvas Tote</h3>
+<p>A roomy canvas tote for shopping, work and everyday errands.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="4800" id="p202">
+<img alt="Classic Travel Backpack" decoding="async" loading="lazy" src="https://images.pexels.com/photos/27793087/pexels-photo-27793087.jpeg?cs=srgb&amp;dl=pexels-mikhail-nilov-27793087.jpg&amp;fm=jpg"/>
+<h3>Classic Travel Backpack</h3>
+<p>A comfortable backpack with organised storage for daily travel.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="6500" id="p203">
+<img alt="Minimal Leather Handbag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/6633795/pexels-photo-6633795.jpeg?cs=srgb&amp;dl=pexels-cup-of-couple-6633795.jpg&amp;fm=jpg"/>
+<h3>Minimal Leather Handbag</h3>
+<p>A timeless handbag with space for your everyday essentials.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3200" id="p204">
+<img alt="Compact Crossbody Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/15113040/pexels-photo-15113040.jpeg?cs=srgb&amp;dl=pexels-matreding-15113040.jpg&amp;fm=jpg"/>
+<h3>Compact Crossbody Bag</h3>
+<p>A hands-free crossbody bag for outings and daily use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="5200" id="p205">
+<img alt="Laptop Work Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/7706542/pexels-photo-7706542.jpeg?cs=srgb&amp;dl=pexels-mart-production-7706542.jpg&amp;fm=jpg"/>
+<h3>Laptop Work Bag</h3>
+<p>A protective work bag designed to carry your laptop and accessories.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="4500" id="p206">
+<img alt="Weekend Duffel Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/24778790/pexels-photo-24778790.jpeg?cs=srgb&amp;dl=pexels-su-ji-251768595-24778790.jpg&amp;fm=jpg"/>
+<h3>Weekend Duffel Bag</h3>
+<p>A spacious duffel bag for short trips and gym sessions.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="2800" id="p207">
+<img alt="Mini Shoulder Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/8490369/pexels-photo-8490369.jpeg?cs=srgb&amp;dl=pexels-pnw-prod-8490369.jpg&amp;fm=jpg"/>
+<h3>Mini Shoulder Bag</h3>
+<p>A compact shoulder bag that adds a neat finish to your outfit.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3900" id="p209">
+<img alt="Structured Office Tote" decoding="async" loading="lazy" src="https://images.pexels.com/photos/10409986/pexels-photo-10409986.jpeg?cs=srgb&amp;dl=pexels-matreding-10409986.jpg&amp;fm=jpg"/>
+<h3>Structured Office Tote</h3>
+<p>A structured tote that keeps workday essentials close at hand.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1600" id="p210">
+<img alt="Drawstring Sports Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/15782270/pexels-photo-15782270.jpeg?cs=srgb&amp;dl=pexels-ibrahim-yousef-211353821-15782270.jpg&amp;fm=jpg"/>
+<h3>Drawstring Sports Bag</h3>
+<p>A lightweight drawstring bag for quick trips and active days.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="2900" id="p231">
+<img alt="Compact Camera Bag" decoding="async" loading="lazy" src="https://images.pexels.com/photos/29914090/pexels-photo-29914090.jpeg?cs=srgb&amp;dl=pexels-su-ji-251768595-29914090.jpg&amp;fm=jpg"/>
+<h3>Compact Camera Bag</h3>
+<p>A compact everyday bag with a neat shape for carrying small essentials.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1300" id="p208">
+<img alt="Travel Organizer Pouch" decoding="async" loading="lazy" src="assets/products/p208.svg"/>
+<h3>Travel Organizer Pouch</h3>
+<p>A handy organiser pouch for keeping small travel items together.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3900" id="p232">
+<img alt="Leather Crossbody Purse" decoding="async" loading="lazy" src="assets/products/p232.svg"/>
+<h3>Leather Crossbody Purse</h3>
+<p>A practical crossbody purse with organised space for daily essentials.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1600" id="p233">
+<img alt="Travel Toiletry Pouch" decoding="async" loading="lazy" src="assets/products/p233.svg"/>
+<h3>Travel Toiletry Pouch</h3>
+<p>A zip pouch to keep toiletries and travel essentials together.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1400" id="p234">
+<img alt="Slim Card Wallet" decoding="async" loading="lazy" src="assets/products/p234.svg"/>
+<h3>Slim Card Wallet</h3>
+<p>A slim wallet that keeps cards organised without taking up space.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1100" id="p235">
+<img alt="Sports Visor Cap" decoding="async" loading="lazy" src="assets/products/p235.svg"/>
+<h3>Sports Visor Cap</h3>
+<p>Sports Visor Cap - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="5200" id="p236">
+<img alt="Large Weekend Holdall" decoding="async" loading="lazy" src="assets/products/p236.svg"/>
+<h3>Large Weekend Holdall</h3>
+<p>A roomy holdall for short trips and weekend travel.</p>
+</article>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/products.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/search.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/category.js"></script>
+</body>
+</html>

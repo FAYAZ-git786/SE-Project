@@ -118,7 +118,7 @@ select option{background:var(--surface)}
 .chip:hover{color:var(--text)}
 .chip.on{background:var(--gold);color:#14100a;border-color:var(--gold)}
 .sort{width:auto;min-width:190px;border-radius:99px;padding:10px 16px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .card{background:linear-gradient(170deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.3s;animation:up .55s both}
 .card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
 .card:hover{transform:translateY(-6px);border-color:var(--line2);box-shadow:0 24px 50px -24px rgba(232,194,122,.35)}
@@ -222,7 +222,8 @@ tr:last-child td{border:0}
 
 /* responsive */
 @media (max-width:1050px){
-  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  
   .cats{grid-template-columns:repeat(4,1fr)}
   .hsearch{display:none}
 }
@@ -244,7 +245,8 @@ tr:last-child td{border:0}
   .authwrap{min-height:0}
 }
 @media (max-width:680px){
-  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  
   .cbody{padding:12px}.cbody h3{font-size:.9rem}
   .cbtns{grid-template-columns:1fr}
   .trust{grid-template-columns:1fr}

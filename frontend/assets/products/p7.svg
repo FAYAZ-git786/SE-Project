@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f0ebfa"/></linearGradient><filter id="sh"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#33264d" flood-opacity=".13"/></filter></defs>
+ <rect width="400" height="400" rx="26" fill="url(#bg)"/><circle cx="325" cy="74" r="45" fill="#9333ea" opacity=".10"/><circle cx="72" cy="315" r="36" fill="#9333ea" opacity=".08"/>
+ <g filter="url(#sh)"><path d="M200 85c-55 0-88 44-88 104v42c0 64 34 105 88 105s88-41 88-105v-42c0-60-33-104-88-104z" fill="#302a43"/><path d="M200 88v89" stroke="#bda9ef" stroke-width="7"/><rect x="190" y="112" width="20" height="34" rx="9" fill="#a78bfa"/></g>
+ <rect x="28" y="335" width="344" height="42" rx="13" fill="#fff" opacity=".94"/><text x="200" y="362" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#29243a">Gaming Mouse</text>
+ </svg>

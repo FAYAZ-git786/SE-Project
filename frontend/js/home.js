@@ -5,12 +5,12 @@
     (s ? `<a class="btn secondary" href="stylist.html">Try the AI Stylist</a>` : `<a class="btn secondary" href="register.html">Create account</a>`);
 
   const pick = (id, i) => byId(id) || PRODUCTS[i % PRODUCTS.length];
-  const [a, b, c] = [pick("p2", 1), pick("p61", 60), pick("p31", 30)];
+  const [a, b, c] = [pick("p2", 1), pick("p203", 60), pick("p31", 30)];
   document.getElementById("stage").innerHTML =
     `<div class="sc a"><img src="${imgSrc(a.image)}" data-fb="${a.fallback}" alt="${UI.esc(a.name)}"></div>
      <div class="sc b"><img src="${imgSrc(b.image)}" data-fb="${b.fallback}" alt="${UI.esc(b.name)}"></div>
      <div class="sc c"><img src="${imgSrc(c.image)}" data-fb="${c.fallback}" alt="${UI.esc(c.name)}"></div>
-     <span class="chip-float x">✦ 70 curated finds</span><span class="chip-float y">Free delivery over Rs 15,000</span>`;
+     <span class="chip-float x">✦ ${PRODUCTS.length} curated finds</span><span class="chip-float y">Free delivery over Rs 15,000</span>`;
 
   document.getElementById("cats").innerHTML = CATS.map(c => {
     const n = PRODUCTS.filter(p => p.cat === c.name).length;

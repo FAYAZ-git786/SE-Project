@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#09080e" name="theme-color"/>
+<meta content="Kitchen — Everyday essentials for your kitchen | AuraFit" name="description"/>
+<title>Kitchen | AuraFit</title>
+<link href="assets/favicon.png" rel="icon" type="image/png"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body data-category="Kitchen">
+<header id="site-header"></header>
+<main class="wrap page">
+<div class="pagehead"><span class="eyebrow">AuraFit collection</span>
+<h1>Kitchen.</h1>
+<p class="lead">Everyday essentials for your kitchen.</p>
+</div>
+<div id="catnav"></div>
+<!--
+  ====================================================================
+   YAHAN SE EDIT KAREIN  -  har product ek <article> block hai
+  ====================================================================
+   Ek product aisa dikhta hai:
+
+     <article class="product" id="p1" data-price="15000" data-old-price="0"
+              data-featured="true" data-in-stock="true">
+         <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&amp;fit=crop&amp;w=800&amp;q=85">
+         <h3>Product ka naam</h3>
+         <p>Chhoti si description</p>
+     </article>
+
+   img src          : image ka link (https://...) YA project folder ka path,
+                      jaise  assets/products/my-photo.jpg
+   <h3>             : product ka naam
+   <p>              : description
+   data-price       : price PKR mein - sirf number (Rs ya comma nahi)
+   data-old-price   : purani price (discount badge ke liye). 0 = koi discount nahi
+   data-featured    : "true" = home page ke "Picked for you" mein aayega
+   data-in-stock    : "false" = Out of stock, buttons band
+   id               : har product ka UNIQUE id (p1, p2 ... p71) - dobara use na karein
+
+   Naya product: kisi block ko copy karein, naya id den, details badlein.
+   Product hatana: poora <article> ... </article> block delete kar den.
+   Name mein & likhna ho to &amp; likhein.
+
+   Save karke is page ko refresh karein - changes foran nazar aayengi.
+   Shop / home / cart bhi update karne ke liye update-products.html chalayein
+   (ya: node build-products.js). Detail README.md mein hai.
+  ====================================================================
+-->
+<section class="grid" id="products">
+<article class="product" data-featured="true" data-in-stock="true" data-old-price="0" data-price="3200" id="p221">
+<img alt="Ceramic Dinner Plate Set" decoding="async" loading="lazy" src="https://images.pexels.com/photos/10009676/pexels-photo-10009676.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Ceramic Dinner Plate Set</h3>
+<p>A simple ceramic plate set for everyday meals.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1100" id="p222">
+<img alt="Glass Water Bottle" decoding="async" loading="lazy" src="https://images.pexels.com/photos/27988910/pexels-photo-27988910.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Glass Water Bottle</h3>
+<p>A reusable glass bottle for water and cold drinks.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="6500" id="p223">
+<img alt="Stainless Steel Cookware" decoding="async" loading="lazy" src="https://images.pexels.com/photos/8789770/pexels-photo-8789770.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Stainless Steel Cookware</h3>
+<p>Durable cookware for daily home cooking.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1800" id="p224">
+<img alt="Wooden Cutting Board" decoding="async" loading="lazy" src="https://images.pexels.com/photos/7303727/pexels-photo-7303727.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Wooden Cutting Board</h3>
+<p>A sturdy cutting board for everyday food preparation.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="2200" id="p226">
+<img alt="Storage Container Set" decoding="async" loading="lazy" src="https://images.pexels.com/photos/6208156/pexels-photo-6208156.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Storage Container Set</h3>
+<p>A useful set of containers to keep pantry items organised.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1900" id="p227">
+<img alt="Kitchen Utensil Set" decoding="async" loading="lazy" src="https://images.pexels.com/photos/28080317/pexels-photo-28080317.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Kitchen Utensil Set</h3>
+<p>Everyday utensils for cooking and serving.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="2100" id="p228">
+<img alt="Insulated Travel Flask" decoding="async" loading="lazy" src="https://images.pexels.com/photos/4282738/pexels-photo-4282738.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Insulated Travel Flask</h3>
+<p>An insulated flask for keeping drinks at the right temperature.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1300" id="p229">
+<img alt="Serving Bowl" decoding="async" loading="lazy" src="https://images.pexels.com/photos/6248766/pexels-photo-6248766.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Serving Bowl</h3>
+<p>A versatile bowl for salads, snacks and side dishes.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="3800" id="p230">
+<img alt="Electric Hand Mixer" decoding="async" loading="lazy" src="https://images.pexels.com/photos/8251782/pexels-photo-8251782.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Electric Hand Mixer</h3>
+<p>A compact hand mixer for baking and quick kitchen tasks.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="650" id="p248">
+<img alt="Cotton Kitchen Towels" decoding="async" loading="lazy" src="https://images.pexels.com/photos/4794871/pexels-photo-4794871.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800"/>
+<h3>Cotton Kitchen Towels</h3>
+<p>Absorbent kitchen towels for everyday cleaning and drying.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1500" id="p225">
+<img alt="Stoneware Tea Cup Set" decoding="async" loading="lazy" src="assets/products/p225.svg"/>
+<h3>Stoneware Tea Cup Set</h3>
+<p>Stoneware Tea Cup Set - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="850" id="p243">
+<img alt="Wooden Kitchen Spoon Set" decoding="async" loading="lazy" src="assets/products/p243.svg"/>
+<h3>Wooden Kitchen Spoon Set</h3>
+<p>A set of wooden spoons for everyday cooking and serving.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1900" id="p244">
+<img alt="Ceramic Water Jug" decoding="async" loading="lazy" src="assets/products/p244.svg"/>
+<h3>Ceramic Water Jug</h3>
+<p>Ceramic Water Jug - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="750" id="p245">
+<img alt="Aroma Jar Candle" decoding="async" loading="lazy" src="assets/products/p245.svg"/>
+<h3>Aroma Jar Candle</h3>
+<p>Aroma Jar Candle - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1200" id="p246">
+<img alt="Kitchen Herb Pot" decoding="async" loading="lazy" src="assets/products/p246.svg"/>
+<h3>Kitchen Herb Pot</h3>
+<p>Kitchen Herb Pot - good quality, everyday use.</p>
+</article>
+<article class="product" data-featured="false" data-in-stock="true" data-old-price="0" data-price="1500" id="p247">
+<img alt="Salad Mixing Bowl" decoding="async" loading="lazy" src="assets/products/p247.svg"/>
+<h3>Salad Mixing Bowl</h3>
+<p>Salad Mixing Bowl - good quality, everyday use.</p>
+</article>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/products.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/search.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/category.js"></script>
+</body>
+</html>
