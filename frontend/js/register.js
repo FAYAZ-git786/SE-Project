@@ -16,13 +16,19 @@
 
   const fail = t => { msg.textContent = t; msg.className = "alert err"; msg.hidden = false; };
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     if (pw.value.length < 6 || !/\d/.test(pw.value)) return fail("Password needs 6+ characters and at least one number.");
     if (pw.value !== cf.value) return fail("Passwords do not match.");
-    const r = Auth.register(document.getElementById("name").value, document.getElementById("email").value, pw.value);
-    if (!r.ok) return fail(r.error);
-    msg.textContent = "Account created — welcome to AuraFit ✦"; msg.className = "alert ok"; msg.hidden = false;
-    setTimeout(() => location.href = "index.html", 700);
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await Auth.register(document.getElementById("name").value, document.getElementById("email").value, pw.value);
+      if (!r.ok) return fail(r.error);
+      msg.textContent = "Account created — welcome to AuraFit ✦"; msg.className = "alert ok"; msg.hidden = false;
+      setTimeout(() => location.href = "index.html", 700);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 })();

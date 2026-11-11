@@ -67,47 +67,66 @@
   };
 
   // ------------------------------------------------------------------
-  // Chat widget (neeche right corner mein)
+  // Chat widget styling & controls (AuraFit Theme)
   // ------------------------------------------------------------------
-  const ACCENT = '#1f3a5f'; // apne brand color se badal lein
+  const GOLD = '#e8c27a';
+  const BG_SURFACE = '#15131f';
+  const BG_INPUT = '#242038';
 
   const style = document.createElement('style');
   style.textContent = `
-    #aura-chat-btn{position:fixed;right:20px;bottom:20px;z-index:9999;border:0;border-radius:24px;
-      padding:12px 18px;background:${ACCENT};color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
-    #aura-chat{position:fixed;right:20px;bottom:76px;z-index:9999;width:340px;max-width:calc(100vw - 40px);
-      height:460px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#fff;
-      border:1px solid #d8d8d8;border-radius:12px;overflow:hidden;font:14px/1.45 system-ui,sans-serif;color:#222}
+    #aura-chat-btn{position:fixed;right:22px;bottom:22px;z-index:9999;border:0;border-radius:999px;
+      padding:12px 20px;background:${GOLD};color:#09080e;font:700 14px 'Manrope',system-ui,sans-serif;
+      cursor:pointer;box-shadow:0 12px 35px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s;display:flex;align-items:center;gap:8px}
+    #aura-chat-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(232,194,122,.35)}
+    #aura-chat{position:fixed;right:22px;bottom:80px;z-index:9999;width:360px;max-width:calc(100vw - 32px);
+      height:500px;max-height:calc(100vh - 110px);display:none;flex-direction:column;
+      background:${BG_SURFACE};border:1px solid rgba(232,194,122,.35);border-radius:18px;
+      overflow:hidden;font:14px/1.5 'Manrope',system-ui,sans-serif;color:#f4f1ea;box-shadow:0 25px 60px rgba(0,0,0,.75)}
     #aura-chat.open{display:flex}
-    #aura-chat header{padding:12px 14px;background:${ACCENT};color:#fff;font-weight:600}
-    #aura-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-    .aura-m{max-width:85%;padding:8px 11px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word}
-    .aura-m.user{align-self:flex-end;background:${ACCENT};color:#fff}
-    .aura-m.bot{align-self:flex-start;background:#f0f0f0}
-    #aura-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e4e4e4}
-    #aura-input{flex:1;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font:inherit}
-    #aura-send{border:0;border-radius:8px;padding:0 14px;background:${ACCENT};color:#fff;font:inherit;cursor:pointer}
-    #aura-send:disabled{opacity:.5;cursor:default}
-    #aura-input:focus-visible,#aura-send:focus-visible,#aura-chat-btn:focus-visible{outline:2px solid #e0a030;outline-offset:2px}
+    #aura-chat header{padding:14px 16px;background:#1e1a2c;color:${GOLD};font-weight:700;font-size:15px;
+      display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+    #aura-chat-close{background:none;border:0;color:#a8a4b8;font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+    #aura-chat-close:hover{color:#fff}
+    #aura-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .aura-m{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:13.5px}
+    .aura-m.user{align-self:flex-end;background:${GOLD};color:#09080e;font-weight:600;border-bottom-right-radius:2px}
+    .aura-m.bot{align-self:flex-start;background:#201c30;color:#f4f1ea;border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:2px}
+    #aura-form{display:flex;gap:8px;padding:12px;background:#1a1727;border-top:1px solid rgba(255,255,255,.08);align-items:center}
+    #aura-input{flex:1 !important;width:auto !important;background:${BG_INPUT} !important;color:#ffffff !important;
+      border:1px solid rgba(255,255,255,.2) !important;border-radius:10px !important;padding:11px 14px !important;
+      font-size:14px !important;line-height:1.4 !important;outline:none !important;box-shadow:none !important;caret-color:${GOLD} !important}
+    #aura-input::placeholder{color:#9e9ab0 !important;opacity:1 !important}
+    #aura-input:focus{border-color:${GOLD} !important;box-shadow:0 0 0 3px rgba(232,194,122,.25) !important}
+    #aura-send{border:0 !important;border-radius:10px !important;padding:11px 18px !important;background:${GOLD} !important;
+      color:#09080e !important;font-weight:700 !important;font-size:14px !important;cursor:pointer !important;transition:.15s !important;white-space:nowrap}
+    #aura-send:hover{background:#f7e3b5 !important}
+    #aura-send:disabled{opacity:.4 !important;cursor:default !important}
   `;
   document.head.appendChild(style);
 
   const btn = document.createElement('button');
   btn.id = 'aura-chat-btn';
-  btn.textContent = 'AuraFit Assistant';
+  btn.innerHTML = '<span>✦</span> AuraFit Assistant';
 
   const box = document.createElement('div');
   box.id = 'aura-chat';
   box.innerHTML =
-    '<header>AuraFit Assistant</header><div id="aura-msgs"></div>' +
-    '<div id="aura-form"><input id="aura-input" maxlength="500" placeholder="Apna sawal likhein..." />' +
-    '<button id="aura-send">Send</button></div>';
+    '<header><span>✦ AuraFit Assistant</span><button id="aura-chat-close" type="button" aria-label="Close chat">✕</button></header>' +
+    '<div id="aura-msgs"></div>' +
+    '<div id="aura-form"><input id="aura-input" maxlength="500" placeholder="Apna sawal likhein..." autocomplete="off" />' +
+    '<button id="aura-send" type="button">Send</button></div>';
 
   document.body.append(box, btn);
 
   const msgs = box.querySelector('#aura-msgs');
   const input = box.querySelector('#aura-input');
   const send = box.querySelector('#aura-send');
+  const closeBtn = box.querySelector('#aura-chat-close');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => box.classList.remove('open'));
+  }
   const history = [];
 
   function addMsg(who, text) {

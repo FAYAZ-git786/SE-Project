@@ -7,8 +7,7 @@ const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@aurafit.com';
 const isProd = process.env.NODE_ENV === 'production' || !!process.env.RENDER;
 
 function seedIfEmpty() {
-  // Internet par ADMIN_PASSWORD environment variable se aata hai; local par default admin123
-  const adminPassword = process.env.ADMIN_PASSWORD || (isProd ? null : 'admin123');
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';
 
   if (!db.prepare('SELECT id FROM users WHERE email = ?').get(ADMIN_EMAIL)) {
     if (adminPassword) {

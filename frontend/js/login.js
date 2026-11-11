@@ -7,11 +7,17 @@
     pw.type = show ? "text" : "password"; toggle.textContent = show ? "Hide" : "Show";
   });
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
-    const r = Auth.login(document.getElementById("email").value, pw.value);
-    if (!r.ok) { msg.textContent = r.error; msg.className = "alert err"; msg.hidden = false; return; }
-    msg.textContent = "Welcome back ✦"; msg.className = "alert ok"; msg.hidden = false;
-    setTimeout(() => location.href = r.admin ? "admin.html" : "index.html", 500);
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await Auth.login(document.getElementById("email").value, pw.value);
+      if (!r.ok) { msg.textContent = r.error; msg.className = "alert err"; msg.hidden = false; return; }
+      msg.textContent = "Welcome back ✦"; msg.className = "alert ok"; msg.hidden = false;
+      setTimeout(() => location.href = r.admin ? "admin.html" : "index.html", 500);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 })();

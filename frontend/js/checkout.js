@@ -1,7 +1,11 @@
 (function () {
   const form = document.getElementById("checkoutForm"), box = document.getElementById("summary");
   const s = Auth.current();
-  if (s) { document.getElementById("name").value = s.name; document.getElementById("email").value = s.email; }
+  if (s) {
+    const nEl = document.getElementById("name"), eEl = document.getElementById("email");
+    if (nEl && s.name) nEl.value = s.name;
+    if (eEl && s.email) eEl.value = s.email;
+  }
 
   function draw() {
     const lines = Cart.lines(), t = Cart.totals();
@@ -14,23 +18,71 @@
        <div class="line total"><span>Total</span><b>${money(t.total)}</b></div>`;
   }
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const lines = Cart.lines();
     if (!lines.length) { UI.toast("Your cart is empty"); return; }
-    const v = id => document.getElementById(id).value.trim();
-    const order = {
-      id: "AF" + Date.now().toString().slice(-7),
-      date: new Date().toISOString(),
-      account: s ? s.email : null,
-      customer: { name: v("name"), email: v("email").toLowerCase(), address: v("address"), city: v("city"), postal: v("postal") },
-      items: lines.map(l => ({ id: l.id, name: l.product.name, price: l.product.price, qty: l.qty, cat: l.product.cat })),
-      payment: document.getElementById("payment").value,
-      totals: Cart.totals(), status: "Confirmed"
+    const v = id => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
     };
-    Store.set("af_orders", [order, ...Store.get("af_orders", [])]);
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Placing order...";
+    }
+
+    const payload = {
+      fullName: v("name"),
+      email: v("email").toLowerCase(),
+      phone: v("phone") || v("postal"),
+      address: v("address"),
+      city: v("city"),
+      paymentMethod: document.getElementById("payment") ? document.getElementById("payment").value : "cod",
+      items: lines.map(l => ({
+        id: l.id,
+        name: l.product.name,
+        price: l.product.price,
+        qty: l.qty,
+        cat: l.product.cat
+      }))
+    };
+
+    let serverOrder = null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = Auth.token();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        serverOrder = await res.json();
+      }
+    } catch (err) {
+      console.warn("Backend order sync fallback:", err);
+    }
+
+    // Local copy for instant receipt on orders.html
+    const localOrder = {
+      id: serverOrder ? "AF" + String(serverOrder.id).padStart(5, '0') : "AF" + Date.now().toString().slice(-7),
+      date: new Date().toISOString(),
+      account: s ? s.email : payload.email,
+      customer: { name: payload.fullName, email: payload.email, address: payload.address, city: payload.city, postal: payload.phone },
+      items: payload.items,
+      payment: payload.paymentMethod,
+      totals: Cart.totals(),
+      status: "Confirmed"
+    };
+
+    Store.set("af_orders", [localOrder, ...Store.get("af_orders", [])]);
     Cart.clear();
     location.href = "orders.html";
   });
+
   draw();
 })();

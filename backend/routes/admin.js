@@ -58,8 +58,8 @@ router.delete('/products/:id', (req, res) => {
 router.get('/orders', (req, res) => {
   const { status } = req.query;
   const orders = status
-    ? db.prepare('SELECT o.*, u.email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.status = ? ORDER BY o.id DESC').all(status)
-    : db.prepare('SELECT o.*, u.email FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC').all();
+    ? db.prepare('SELECT o.*, COALESCE(u.email, o.full_name) AS email FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.status = ? ORDER BY o.id DESC').all(status)
+    : db.prepare('SELECT o.*, COALESCE(u.email, o.full_name) AS email FROM orders o LEFT JOIN users u ON u.id = o.user_id ORDER BY o.id DESC').all();
   const stmt = db.prepare('SELECT product_id, name, price, quantity FROM order_items WHERE order_id = ?');
   res.json(orders.map((o) => ({ ...o, items: stmt.all(o.id) })));
 });
@@ -71,6 +71,12 @@ router.put('/orders/:id/status', (req, res) => {
   const info = db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, req.params.id);
   if (!info.changes) return res.status(404).json({ error: 'Order nahi mila' });
   res.json(db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id));
+});
+
+// GET /api/admin/users
+router.get('/users', (req, res) => {
+  const users = db.prepare('SELECT id, name, email, role, created_at FROM users ORDER BY id DESC').all();
+  res.json(users);
 });
 
 // GET /api/admin/stats
