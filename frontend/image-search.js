@@ -1,6 +1,5 @@
 /* Search by photo: upload -> /api/ai/image-search -> matching products.
-   Uses the page elements #drop, #photo, #preview and #results from image-search.html.
-   window.AuraAI comes from ai-client.js (loaded by ui.js). */
+   Uses the page elements #drop, #photo, #preview and #results from image-search.html. */
 (function () {
   const drop = document.getElementById('drop');
   const input = document.getElementById('photo');
@@ -11,43 +10,72 @@
   const MAX_BYTES = 4 * 1024 * 1024;
   let previewUrl = null;
 
-  // Site ke apne helpers use karta hai agar maujood hon
   const price = (v) => (typeof money === 'function' ? money(v) : 'Rs ' + v);
   const imgUrl = (v) => (typeof imgSrc === 'function' ? imgSrc(v) : v);
 
-  function say(text) {
+  function getApiEndpoint() {
+    if (typeof window !== 'undefined' && window.location) {
+      const port = window.location.port;
+      if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && port && port !== '3000') {
+        return 'http://localhost:3000/api/ai/image-search';
+      }
+    }
+    return '/api/ai/image-search';
+  }
+
+  function say(text, isError) {
     results.hidden = false;
     const p = document.createElement('p');
-    p.className = 'muted';
+    p.className = isError ? 'muted' : 'muted';
+    if (isError) p.style.color = '#ff6b6b';
     p.setAttribute('role', 'status');
     p.textContent = text;
     results.replaceChildren(p);
   }
 
   function card(p) {
+    const catalogItem = typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS)
+      ? PRODUCTS.find((x) => x.name.toLowerCase() === String(p.name || '').toLowerCase() || String(x.id) === String(p.id))
+      : null;
+
+    const targetId = catalogItem ? catalogItem.id : p.id;
+    const targetUrl = catalogItem && catalogItem.url
+      ? catalogItem.url
+      : (p.category ? p.category.toLowerCase() + '.html' : 'shop.html');
+    const imageSrc = imgUrl(p.image || (catalogItem ? catalogItem.image : ''));
+    const categoryName = p.category || (catalogItem ? catalogItem.cat : '');
+
     const el = document.createElement('article');
     el.className = 'card';
 
-    const media = document.createElement('div');
+    const media = document.createElement('a');
     media.className = 'cimg';
-    if (p.image) {
+    media.href = targetUrl;
+    media.setAttribute('aria-label', p.name);
+
+    if (imageSrc) {
       const img = document.createElement('img');
       img.loading = 'lazy';
-      img.src = imgUrl(p.image);
+      img.src = imageSrc;
       img.alt = p.name;
       media.appendChild(img);
     }
-    if (p.category) {
+    if (categoryName) {
       const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = p.category;
+      tag.textContent = categoryName;
       media.appendChild(tag);
     }
 
     const body = document.createElement('div');
     body.className = 'cbody';
+
     const title = document.createElement('h3');
-    title.textContent = p.name;
+    const titleLink = document.createElement('a');
+    titleLink.href = targetUrl;
+    titleLink.textContent = p.name;
+    title.appendChild(titleLink);
+
     const row = document.createElement('div');
     row.className = 'prow';
     const cost = document.createElement('b');
@@ -55,7 +83,12 @@
     cost.textContent = price(p.price);
     row.appendChild(cost);
 
-    body.append(title, row);
+    const btns = document.createElement('div');
+    btns.className = 'cbtns';
+    btns.innerHTML = `<button class="add" type="button" data-add="${targetId}">Add to cart</button>` +
+      `<button class="buy" type="button" data-buy="${targetId}">Buy now</button>`;
+
+    body.append(title, row, btns);
     el.append(media, body);
     return el;
   }
@@ -69,7 +102,7 @@
     head.className = 'muted';
     head.setAttribute('role', 'status');
     head.textContent = products.length
-      ? (seen ? 'We spotted: ' + seen + '. ' : '') + 'Here are the closest matches.'
+      ? (seen ? 'We spotted: ' + seen + '. ' : '') + 'Here are the closest matches in our store:'
       : 'No close match found' + (seen ? ' for ' + seen : '') + '. Try a clearer photo of a single item.';
 
     const grid = document.createElement('div');
@@ -81,14 +114,26 @@
     results.replaceChildren(head, grid);
   }
 
+  async function searchPhoto(file) {
+    if (window.AuraAI && typeof window.AuraAI.imageSearch === 'function') {
+      return await window.AuraAI.imageSearch(file);
+    }
+    const form = new FormData();
+    form.append('image', file);
+    const res = await fetch(getApiEndpoint(), { method: 'POST', body: form });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || 'Failed to search photo.');
+    return json;
+  }
+
   async function handle(file) {
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-      say('Please choose a JPG, PNG or WebP photo.');
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      say('Please choose a JPG, PNG or WebP photo.', true);
       return;
     }
     if (file.size > MAX_BYTES) {
-      say('That photo is over 4 MB. Please choose a smaller one.');
+      say('That photo is over 4 MB. Please choose a smaller one.', true);
       return;
     }
 
@@ -97,21 +142,12 @@
     preview.src = previewUrl;
     preview.hidden = false;
 
-    say('Looking for similar products...');
-
-    const formData = new FormData();
-    formData.append('image', file);
-
+    say('Scanning photo and searching catalog...');
     try {
-      const res = await fetch('/api/ai/image-search', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to search photo.');
+      const data = await searchPhoto(file);
       show(data);
     } catch (err) {
-      say(err.message || 'Something went wrong while contacting AI.');
+      say(err.message || 'Something went wrong while contacting AI.', true);
     }
   }
 
@@ -139,9 +175,7 @@
 
   drop.addEventListener('drop', (e) => {
     const dt = e.dataTransfer;
-    const files = dt && dt.files;
-    if (files && files.length > 0) {
-      handle(files[0]);
-    }
+    const file = dt && dt.files && dt.files[0];
+    if (file) handle(file);
   });
 })();

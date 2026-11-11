@@ -9,17 +9,20 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Model ka naam .env se aata hai. Agar "model not found" error aaye to
-// Google AI Studio mein current free Flash model ka naam dekh kar .env mein badal dein.
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+// Fallback models in case primary model is unavailable
+const MODELS = [
+  process.env.GEMINI_MODEL,
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+].filter(Boolean);
 
-// Agar aapki site par prices dollar mein hain to 'Rs' ki jagah '$' likh dein
 const CURRENCY = 'Rs';
 
 // ---------------------------------------------------------------------------
 // 1) PRODUCTS: aapke database ki products table se
 // ---------------------------------------------------------------------------
-// Har product ka shape: { id, name, category, price, color, tags: [], image }
 async function getProducts() {
   const rows = db.prepare('SELECT * FROM products').all();
   return rows.map((p) => ({
@@ -29,7 +32,6 @@ async function getProducts() {
     price: p.price,
     color: p.color || '',
     image: p.image || p.image_url || p.img || p.thumbnail || '',
-    // description aur tags se AI ko color/style ke words milte hain
     tags: [p.description, p.tags].filter(Boolean),
   }));
 }
@@ -39,22 +41,24 @@ async function getProducts() {
 // ---------------------------------------------------------------------------
 let client;
 function getClient() {
-  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY .env mein set nahi hai');
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY_MISSING');
+  }
   client = client || new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   return client;
 }
 
-// Free tier ki limit bachane ke liye: har IP se 10 requests per minute
-// (Render par IP sahi milne ke liye server.js mein app.set('trust proxy', 1) likhein)
+// Free tier rate limiter (15 requests per minute per IP)
 const hits = new Map();
 function limiter(req, res, next) {
+  const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
   const now = Date.now();
-  const recent = (hits.get(req.ip) || []).filter((t) => now - t < 60000);
-  if (recent.length >= 10) {
-    return res.status(429).json({ error: 'Thori der ruk kar dobara try karein.' });
+  const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  if (recent.length >= 15) {
+    return res.status(429).json({ error: 'Thori der ruk kar dobara try karein. (Rate limit)' });
   }
   recent.push(now);
-  hits.set(req.ip, recent);
+  hits.set(ip, recent);
   next();
 }
 
@@ -63,29 +67,48 @@ const wrap = (fn) => async (req, res) => {
     await fn(req, res);
   } catch (err) {
     console.error('AI error:', err.message);
+    if (err.message === 'GEMINI_API_KEY_MISSING' || !process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: 'Gemini API key is not configured on the server. Please add GEMINI_API_KEY in Render Environment Variables.',
+      });
+    }
     const busy = err.status === 429 || /quota|exhausted|rate/i.test(err.message);
     res.status(busy ? 429 : 500).json({
-      error: busy ? 'AI abhi busy hai, thori der baad try karein.' : 'AI se jawab nahi aa saka.',
+      error: busy
+        ? 'AI service is currently busy. Please wait a moment and try again.'
+        : (err.message || 'AI service could not process the request.'),
     });
   }
 };
 
-// Gemini se JSON mangwane ka helper (image ya text parts ke saath)
+// Gemini se JSON mangwane ka helper with model fallback
 async function askJSON(parts) {
-  const response = await getClient().models.generateContent({
-    model: MODEL,
-    contents: [{ role: 'user', parts }],
-    config: { responseMimeType: 'application/json', temperature: 0.2 },
-  });
-  const clean = String(response.text).replace(/```json|```/g, '').trim();
-  return JSON.parse(clean);
+  let lastErr = null;
+  for (const model of MODELS) {
+    try {
+      const response = await getClient().models.generateContent({
+        model,
+        contents: [{ role: 'user', parts }],
+        config: { responseMimeType: 'application/json', temperature: 0.2 },
+      });
+      const clean = String(response.text).replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
+    } catch (e) {
+      lastErr = e;
+      if (e.status === 404 || /not found/i.test(e.message)) {
+        console.warn(`Model ${model} not available, trying next fallback...`);
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr;
 }
 
 const imagePart = (file) => ({
   inlineData: { mimeType: file.mimetype, data: file.buffer.toString('base64') },
 });
 
-// Photo disk par save nahi hoti: sirf memory mein rehti hai, request khatam to khatam
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 4 * 1024 * 1024 },
@@ -99,7 +122,6 @@ const cat = (p) => String(p.category || '').toLowerCase();
 // 2) CHATBOT
 // ---------------------------------------------------------------------------
 router.post('/chat', limiter, wrap(async (req, res) => {
-  const t0 = Date.now(); res.on('finish', () => console.log('Chat time:', Date.now() - t0, 'ms'));
   const message = String(req.body.message || '').trim();
   if (!message || message.length > 500) {
     return res.status(400).json({ error: 'Message khali ya bohat lamba hai.' });
@@ -132,52 +154,110 @@ router.post('/chat', limiter, wrap(async (req, res) => {
     { role: 'user', parts: [{ text: message }] },
   ];
 
-  const response = await getClient().models.generateContent({
-    model: MODEL,
-    contents,
-    config: { systemInstruction, maxOutputTokens: 500, temperature: 0.5 },
-  });
-
-  res.json({ reply: response.text });
+  let lastErr = null;
+  for (const model of MODELS) {
+    try {
+      const response = await getClient().models.generateContent({
+        model,
+        contents,
+        config: { systemInstruction, maxOutputTokens: 500, temperature: 0.5 },
+      });
+      return res.json({ reply: response.text });
+    } catch (e) {
+      lastErr = e;
+      if (e.status === 404 || /not found/i.test(e.message)) continue;
+      throw e;
+    }
+  }
+  throw lastErr;
 }));
 
 // ---------------------------------------------------------------------------
 // 3) IMAGE-BASED PRODUCT SEARCH
 // ---------------------------------------------------------------------------
 router.post('/image-search', limiter, upload.single('image'), wrap(async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'JPG, PNG ya WEBP image upload karein (4MB tak).' });
+  if (!req.file) {
+    return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP image (up to 4MB).' });
+  }
 
   const products = await getProducts();
-  // Categories seedha aapke database se aati hain, isliye hamesha match karti hain
   const categories = [...new Set(products.map((p) => p.category).filter(Boolean))];
 
   const found = await askJSON([
     imagePart(req.file),
     {
       text:
-        'Is image mein jo main product hai usay analyze karo. Sirf JSON do: ' +
-        `{"category": "ek value in ${JSON.stringify(categories)} ya null", ` +
-        '"color": "main color English mein", ' +
-        '"keywords": ["4 se 6 chote English words: product type, style, material"]}',
+        'Analyze the main fashion/lifestyle/retail product in this image for an e-commerce catalog search. Return ONLY valid JSON: ' +
+        `{"category": "one value strictly from ${JSON.stringify(categories)} or null", ` +
+        '"colors": ["main color in English", "secondary color"], ' +
+        '"item_type": "specific item name in English like sneakers, headphones, handbag, watch, hoodie, necklace, dress, boots", ' +
+        '"keywords": ["4 to 8 single-word English attributes like sporty, leather, running, gold, casual, formal, floral, cotton"]}',
     },
   ]);
 
-  const keywords = (found.keywords || []).map((k) => String(k).toLowerCase());
+  const rawKeywords = [
+    ...(Array.isArray(found.keywords) ? found.keywords : []),
+    ...(Array.isArray(found.colors) ? found.colors : [found.color].filter(Boolean)),
+    found.item_type,
+  ].filter(Boolean);
 
-  const results = products
+  // Tokenize multi-word strings into individual keywords
+  const tokens = [...new Set(
+    rawKeywords
+      .flatMap((k) => String(k).toLowerCase().split(/[\s,/-]+/))
+      .filter((w) => w.length >= 3)
+  )];
+
+  const catStr = String(found.category || '').toLowerCase();
+  const itemType = String(found.item_type || '').toLowerCase();
+
+  const scored = products
     .map((p) => {
       let score = 0;
-      if (found.category && cat(p).includes(String(found.category).toLowerCase())) score += 3;
-      if (found.color && text(p).includes(String(found.color).toLowerCase())) score += 2;
-      keywords.forEach((k) => { if (text(p).includes(k)) score += 1; });
+      const pText = text(p);
+      const pCat = cat(p);
+      const pName = String(p.name || '').toLowerCase();
+
+      // Category matching
+      if (catStr && pCat.includes(catStr)) score += 5;
+
+      // Item type matching in product name or text
+      if (itemType && pName.includes(itemType)) score += 4;
+      else if (itemType && pText.includes(itemType)) score += 2;
+
+      // Token matching
+      tokens.forEach((t) => {
+        if (pName.includes(t)) score += 2;
+        else if (pText.includes(t)) score += 1;
+      });
+
       return { p, score };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
+    .slice(0, 12)
     .map((x) => x.p);
 
-  res.json({ detected: found, products: results });
+  // Fallbacks if scoring was empty
+  let results = scored;
+  if (!results.length && catStr) {
+    results = products.filter((p) => cat(p).includes(catStr)).slice(0, 8);
+  }
+  if (!results.length && itemType) {
+    results = products.filter((p) => text(p).includes(itemType)).slice(0, 8);
+  }
+  if (!results.length) {
+    results = products.slice(0, 6);
+  }
+
+  res.json({
+    detected: {
+      category: found.category || itemType || 'Product',
+      color: Array.isArray(found.colors) ? found.colors.join(', ') : (found.color || ''),
+      keywords: found.keywords || tokens,
+    },
+    products: results,
+  });
 }));
 
 // ---------------------------------------------------------------------------
@@ -186,16 +266,17 @@ router.post('/image-search', limiter, upload.single('image'), wrap(async (req, r
 const GROUPS = {
   shoes: (p) => cat(p).includes('shoe'),
   clothes: (p) => cat(p).includes('cloth'),
-  watches: (p) => text(p).includes('watch'),
+  watches: (p) => text(p).includes('watch') || cat(p).includes('watch') || cat(p).includes('electronic'),
   jewelry: (p) => cat(p).includes('jewel'),
-  accessories: (p) => cat(p).includes('accessor'),
+  accessories: (p) => cat(p).includes('accessor') || cat(p).includes('bag'),
 };
 
 router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'JPG, PNG ya WEBP photo upload karein (4MB tak).' });
+  if (!req.file) {
+    return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP photo (up to 4MB).' });
+  }
 
   const products = await getProducts();
-  // AI ko products ki chhoti list dete hain, taake wo unmein se chun sake
   const catalog = products
     .slice(0, 150)
     .map((p) => `${p.id} | ${p.category} | ${p.name} | ${String((p.tags && p.tags[0]) || '').slice(0, 70)}`)
@@ -205,27 +286,32 @@ router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) =
     imagePart(req.file),
     {
       text:
-        'Tum ek fashion stylist ho. Photo dekh kar sirf styling ke liye analysis do. ' +
-        'Person ko pehchanne ki koshish mat karo. Sirf JSON do: ' +
-        '{"valid": true, "skin_tone": "fair|light|medium|olive|tan|deep", ' +
-        '"undertone": "warm|cool|neutral", "face_shape": "oval|round|square|heart|long", ' +
-        '"hair": "chhoti si description", ' +
-        '"best_colors": ["4 se 6 simple English color names"], ' +
-        '"avoid_colors": ["2 se 3 colors"], ' +
+        'Tum ek expert personal fashion stylist ho. Di gayi photo ko analyze karo (person selfie, portrait ya outfit). ' +
+        'Agar photo mein insani chehra, outfit ya style nazar aaye to valid: true rakho. ' +
+        'Sirf JSON do: ' +
+        '{"valid": true, ' +
+        '"skin_tone": "fair|light|medium|olive|tan|deep|neutral", ' +
+        '"undertone": "warm|cool|neutral", ' +
+        '"face_shape": "oval|round|square|heart|long|versatile", ' +
+        '"hair": "short description in English", ' +
+        '"best_colors": ["4 to 6 simple English color names like Navy, Emerald, Olive, Burgundy, Beige, Soft Pink"], ' +
+        '"avoid_colors": ["2 to 3 colors"], ' +
         '"jewelry_metal": "gold|silver|rose gold", ' +
-        '"style_tips": ["3 se 4 chote tips simple English mein"], ' +
-        '"picks": [{"id": "product ki id", "why": "ek chhota jumla English mein"}]}. ' +
-        'picks mein neeche di gayi products ki list se 8 se 12 products chuno jo is person ke ' +
-        'skin tone, undertone aur face shape par sab se achhe lagen. ' +
-        'Shoes, clothing, jewelry, watches aur accessories (sunglasses, bags, belts) mein se ' +
-        'har ek mein se kam az kam ek chuno. id bilkul waisi likho jaisi list mein hai. ' +
-        'Agar photo mein saaf insani chehra nazar na aaye to sirf {"valid": false} do.\n\n' +
+        '"style_tips": ["3 to 4 short actionable styling tips in simple English"], ' +
+        '"picks": [{"id": "product ID number", "why": "one short sentence explaining why it suits their palette or aesthetic"}]}. ' +
+        'picks mein neeche di gayi products ki list se 8 se 14 products chuno jo is person ke ' +
+        'tones aur aesthetic par sab se behtareen lagen. ' +
+        'Shoes, clothing, jewelry, watches aur accessories (bags, sunglasses, belts) har category mein se kam az kam ek chuno. ' +
+        'id bilkul waisi likho jaisi list mein hai (sirf ID number). ' +
+        'Sirf tab valid: false do agar image mein koi human, face, outfit ya fashion item bilkul na ho (jaise blank page ya abstract object).\n\n' +
         `Products (ID | Category | Name | Description):\n${catalog}`,
     },
   ]);
 
-  if (!look.valid) {
-    return res.status(422).json({ error: 'Chehra saaf nazar nahi aaya. Roshni mein seedhi photo upload karein.' });
+  if (look.valid === false) {
+    return res.status(422).json({
+      error: 'Please upload a photo of yourself, a portrait, or an outfit to get personalized styling advice.',
+    });
   }
 
   const byId = new Map(products.map((p) => [String(p.id), p]));
@@ -238,16 +324,16 @@ router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) =
   const avoid = (look.avoid_colors || []).map((c) => String(c).toLowerCase());
   const metal = String(look.jewelry_metal || '').toLowerCase();
 
-  const used = new Set(); // ek product sirf ek group mein dikhe
+  const used = new Set();
   const recommendations = {};
   for (const [group, belongs] of Object.entries(GROUPS)) {
     let chosen = picks
       .filter((x) => belongs(x.p) && !used.has(x.p.id))
       .slice(0, 4)
-      .map((x) => ({ ...x.p, why: x.why }));
+      .map((x) => ({ ...x.p, why: x.why || 'Complements your skin tone and recommended palette.' }));
 
     if (!chosen.length) {
-      // Agar AI ne is group mein kuch na chuna ho to colors ke hisaab se score karo
+      // Fallback ranking
       const ranked = products
         .filter((p) => belongs(p) && !used.has(p.id))
         .map((p) => {
@@ -258,7 +344,10 @@ router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) =
           return { p, score };
         })
         .sort((a, b) => b.score - a.score);
-      chosen = ranked.slice(0, 4).map((x) => x.p); // sab se zyada match wale pehle
+      chosen = ranked.slice(0, 4).map((x) => ({
+        ...x.p,
+        why: `Pairs harmoniously with your recommended ${look.best_colors && look.best_colors[0] ? look.best_colors[0] : 'color'} palette.`,
+      }));
     }
 
     chosen.forEach((p) => used.add(p.id));
@@ -268,10 +357,10 @@ router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) =
   res.json({ analysis: look, recommendations });
 }));
 
-// Upload ke errors (file bohat bari wagera)
+// Upload errors
 router.use((err, req, res, next) => {
   res.status(400).json({
-    error: err.code === 'LIMIT_FILE_SIZE' ? 'Image 4MB se choti honi chahiye.' : 'Request theek nahi thi.',
+    error: err.code === 'LIMIT_FILE_SIZE' ? 'Image must be under 4MB.' : 'Invalid upload request.',
   });
 });
 

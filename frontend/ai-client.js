@@ -3,9 +3,16 @@
 // (Image search aur stylist ke liye sirf apne wale page par bhi kaafi hai; chat widget har page par chalta hai.)
 
 (function () {
-  // Backend ka URL. Local par port apne server ke hisaab se rakhein.
-  // Deploy ke baad yahan Render wala URL likhein, jaise 'https://aurafit-xxxx.onrender.com/api/ai'
-  const API_BASE = '/api/ai';
+  // Smart API Base: detects if page is opened via VS Code Live Server or custom port and directs to backend
+  const API_BASE = (function () {
+    if (typeof window !== 'undefined' && window.location) {
+      const port = window.location.port;
+      if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && port && port !== '3000') {
+        return 'http://localhost:3000/api/ai';
+      }
+    }
+    return '/api/ai';
+  })();
 
   async function request(path, options) {
     const res = await fetch(API_BASE + path, options);
