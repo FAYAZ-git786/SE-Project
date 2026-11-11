@@ -9,6 +9,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SITE_DIR = path.join(__dirname, '..', 'frontend'); // SE Project/frontend
 
+app.set('trust proxy', 1);
+
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 
@@ -26,7 +28,7 @@ app.use('/backend', (req, res) => res.status(404).end());
 
 // Frontend (HTML/CSS/JS) serve karo; /shop likhne par shop.html khul jayega
 app.use(express.static(SITE_DIR, { extensions: ['html'] }));
-app.use('/admin', express.static(path.join(__dirname, '..', 'Admin portal'), { extensions: ['html'] }));
+app.get('/admin', (req, res) => res.redirect('/admin.html'));
 
 app.use((err, req, res, next) => {
   console.error(err);
