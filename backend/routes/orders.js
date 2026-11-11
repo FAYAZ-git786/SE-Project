@@ -1,18 +1,8 @@
 const express = require('express');
 const db = require('../db');
-const jwt = require('jsonwebtoken');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
-const SECRET = process.env.JWT_SECRET || 'aurafit-secure-secret-key-2026';
-
-function optionalAuth(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (token) {
-    try { req.user = jwt.verify(token, SECRET); } catch {}
-  }
-  next();
-}
 
 function withItems(orders) {
   const stmt = db.prepare('SELECT product_id, name, price, quantity FROM order_items WHERE order_id = ?');
@@ -20,25 +10,15 @@ function withItems(orders) {
 }
 
 // POST /api/orders  { fullName, email, phone, address, city, paymentMethod, items }
-router.post('/', optionalAuth, (req, res) => {
+router.post('/', requireAuth, (req, res) => {
   const { fullName, email, phone, address, city, paymentMethod, items = [] } = req.body || {};
   if (!fullName || !address || !city) {
     return res.status(400).json({ error: 'Name, address aur city zaroori hain' });
   }
 
-  let userId = req.user ? req.user.id : null;
-  const userEmail = (email || (req.user && req.user.email) || `customer_${Date.now()}@aurafit.com`).toLowerCase().trim();
-
-  if (!userId) {
-    let existing = db.prepare('SELECT id FROM users WHERE email = ?').get(userEmail);
-    if (!existing) {
-      const ins = db.prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, '', 'customer')")
-        .run(fullName.trim(), userEmail);
-      userId = ins.lastInsertRowid;
-    } else {
-      userId = existing.id;
-    }
-  }
+  const userId = req.user.id;
+  const userRow = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(userId);
+  const userEmail = (email || (userRow && userRow.email) || '').toLowerCase().trim();
 
   // Items from body or database cart
   let orderList = Array.isArray(items) && items.length ? items : [];
@@ -77,15 +57,13 @@ router.post('/', optionalAuth, (req, res) => {
 });
 
 // GET /api/orders - Logged in user ke orders
-router.get('/', optionalAuth, (req, res) => {
-  if (!req.user) return res.status(401).json({ error: 'Pehle login karein' });
+router.get('/', requireAuth, (req, res) => {
   const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
   res.json(withItems(orders));
 });
 
 // GET /api/orders/:id
-router.get('/:id', optionalAuth, (req, res) => {
-  if (!req.user) return res.status(401).json({ error: 'Pehle login karein' });
+router.get('/:id', requireAuth, (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
   if (!order) return res.status(404).json({ error: 'Order nahi mila' });
   res.json(withItems([order])[0]);

@@ -14,16 +14,31 @@
     return '/api/ai';
   })();
 
-  async function request(path, options) {
+  async function request(path, options = {}) {
+    const token = typeof Auth !== 'undefined' ? Auth.token() : '';
+    const headers = Object.assign({}, options.headers);
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    options.headers = headers;
+
     const res = await fetch(API_BASE + path, options);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Kuch masla aa gaya, dobara try karein.');
+    if (!res.ok) {
+      if (res.status === 401) {
+        throw new Error(data.error || 'AI features use karne ke liye pehle register ya login karein.');
+      }
+      throw new Error(data.error || 'Kuch masla aa gaya, dobara try karein.');
+    }
     return data;
   }
 
-  function sendImage(path, file) {
+  function sendImage(path, file, extraFields) {
     const form = new FormData();
     form.append('image', file);
+    if (extraFields && typeof extraFields === 'object') {
+      Object.entries(extraFields).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) form.append(k, v);
+      });
+    }
     return request(path, { method: 'POST', body: form });
   }
 
@@ -62,7 +77,7 @@
         body: JSON.stringify({ message, history }),
       }),
     imageSearch: (file) => sendImage('/image-search', file),
-    stylist: (file) => sendImage('/stylist', file),
+    stylist: (file, gender) => sendImage('/stylist', file, gender ? { gender } : {}),
     renderProducts,
   };
 
@@ -138,14 +153,44 @@
     return el;
   }
 
-  addMsg('bot', 'Assalam o Alaikum! Main AuraFit ka assistant hoon. Products ya order ke baare mein poochein.');
+  function checkAuth() {
+    return typeof Auth !== 'undefined' && Auth.current() && Auth.token();
+  }
+
+  function initChat() {
+    msgs.replaceChildren();
+    if (checkAuth()) {
+      addMsg('bot', 'Assalam o Alaikum! Main AuraFit ka assistant hoon. Products ya order ke baare mein poochein.');
+      input.disabled = false;
+      input.placeholder = 'Apna sawal likhein...';
+      send.disabled = false;
+    } else {
+      const lockMsg = addMsg('bot', '✦ AuraFit Assistant sirf registered members ke liye hai.\n\nAI se mashwara karne ke liye pehle apna account Login ya Register karein:');
+      const authBtns = document.createElement('div');
+      authBtns.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+      authBtns.innerHTML = `
+        <a href="login.html" style="background:${GOLD};color:#09080e;font-weight:700;padding:6px 14px;border-radius:8px;text-decoration:none;font-size:12px">Log In</a>
+        <a href="register.html" style="background:#2d2842;color:#f4f1ea;border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:8px;text-decoration:none;font-size:12px">Register</a>`;
+      lockMsg.appendChild(authBtns);
+      input.disabled = true;
+      input.placeholder = 'Pehle login ya register karein 🔒';
+      send.disabled = true;
+    }
+  }
+
+  initChat();
 
   btn.addEventListener('click', () => {
+    initChat();
     box.classList.toggle('open');
-    if (box.classList.contains('open')) input.focus();
+    if (box.classList.contains('open') && checkAuth()) input.focus();
   });
 
   async function submit() {
+    if (!checkAuth()) {
+      addMsg('bot', 'AI Assistant use karne ke liye pehle login ya register karein.');
+      return;
+    }
     const message = input.value.trim();
     if (!message || send.disabled) return;
     input.value = '';

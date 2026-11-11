@@ -5,11 +5,12 @@ const Auth = {
   current() { return Store.get("af_session", null); },
   token() { return Store.get("af_token", ""); },
   isAdmin() { const s = this.current(); return !!(s && s.admin); },
+  base() { return typeof API_BASE !== 'undefined' ? API_BASE : '/api'; },
 
   async register(name, email, password) {
     email = email.trim().toLowerCase();
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(this.base() + '/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), email, password }),
@@ -35,7 +36,7 @@ const Auth = {
   async login(email, password) {
     email = email.trim().toLowerCase();
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(this.base() + '/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),

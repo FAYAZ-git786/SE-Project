@@ -6,6 +6,7 @@ const express = require('express');
 const multer = require('multer');
 const { GoogleGenAI } = require('@google/genai');
 const db = require('../db');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -20,6 +21,67 @@ const MODELS = [
 
 const CURRENCY = 'Rs';
 
+// Gender categorization helpers for styling recommendations
+const FEMALE_KEYWORDS = [
+  /\b(dress|dresses|floral dress|maxi|gown|frock)\b/i,
+  /\b(skirt|skirts)\b/i,
+  /\b(handbag|handbags|purse|purses|shoulder bag|clutch)\b/i,
+  /\b(tote)\b/i,
+  /\b(ladies|women|woman|girl|girls|female)\b/i,
+  /\b(earring|earrings|hoop|hoops|huggie|stud earrings?)\b/i,
+  /\b(hair scarf|silk scarf|scrunchie)\b/i,
+  /\b(heels?|stiletto|pump|pumps|ankle boots?)\b/i,
+  /\b(pendant|pendants|necklace|necklaces|choker)\b/i,
+  /\b(charm bracelet)\b/i,
+  /\b(stackable.*rings?|statement ring)\b/i,
+  /\b(wide-leg trousers)\b/i,
+  /\b(minimal sandals)\b/i,
+  /\b(lip tint|lipstick|lip gloss|compact powder|makeup|nail polish|mascara|blush)\b/i,
+];
+
+const MALE_KEYWORDS = [
+  /\b(men|man|boy|boys|gents?|male)\b/i,
+  /\b(polo shirt|check shirt|linen button shirt)\b/i,
+  /\b(leather wallet|bifold wallet)\b/i,
+];
+
+function classifyGender(p) {
+  if (p.gender && (p.gender === 'men' || p.gender === 'women' || p.gender === 'unisex')) {
+    return p.gender;
+  }
+  const fullText = `${p.name || ''} ${p.description || ''} ${p.category || ''}`.toLowerCase();
+  for (const pat of FEMALE_KEYWORDS) {
+    if (pat.test(fullText)) return 'women';
+  }
+  for (const pat of MALE_KEYWORDS) {
+    if (pat.test(fullText)) return 'men';
+  }
+  return 'unisex';
+}
+
+function isProductAllowedForGender(p, targetGender) {
+  const g = p.gender || classifyGender(p);
+  const fullText = `${p.name || ''} ${p.description || ''} ${p.category || ''}`.toLowerCase();
+
+  if (targetGender === 'men' || targetGender === 'male') {
+    if (g === 'women') return false;
+    for (const pat of FEMALE_KEYWORDS) {
+      if (pat.test(fullText)) return false;
+    }
+    return true;
+  }
+
+  if (targetGender === 'women' || targetGender === 'female') {
+    if (g === 'men') return false;
+    for (const pat of MALE_KEYWORDS) {
+      if (pat.test(fullText)) return false;
+    }
+    return true;
+  }
+
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // 1) PRODUCTS: aapke database ki products table se
 // ---------------------------------------------------------------------------
@@ -30,6 +92,8 @@ async function getProducts() {
     name: p.name,
     category: p.category,
     price: p.price,
+    gender: p.gender || classifyGender(p),
+    description: p.description || '',
     color: p.color || '',
     image: p.image || p.image_url || p.img || p.thumbnail || '',
     tags: [p.description, p.tags].filter(Boolean),
@@ -121,7 +185,7 @@ function limiter(req, res, next) {
   // ---------------------------------------------------------------------------
   // 2) CHATBOT
   // ---------------------------------------------------------------------------
-  router.post('/chat', limiter, wrap(async (req, res) => {
+  router.post('/chat', requireAuth, limiter, wrap(async (req, res) => {
     const message = String(req.body.message || '').trim();
     if (!message || message.length > 500) {
       return res.status(400).json({ error: 'Message khali ya bohat lamba hai.' });
@@ -175,7 +239,7 @@ function limiter(req, res, next) {
   // ---------------------------------------------------------------------------
   // 3) IMAGE-BASED PRODUCT SEARCH
   // ---------------------------------------------------------------------------
-  router.post('/image-search', limiter, upload.single('image'), wrap(async (req, res) => {
+  router.post('/image-search', requireAuth, limiter, upload.single('image'), wrap(async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP image (up to 4MB).' });
     }
@@ -271,91 +335,136 @@ function limiter(req, res, next) {
     accessories: (p) => cat(p).includes('accessor') || cat(p).includes('bag'),
   };
 
-  router.post('/stylist', limiter, upload.single('image'), wrap(async (req, res) => {
+  router.post('/stylist', requireAuth, limiter, upload.single('image'), wrap(async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP photo (up to 4MB).' });
     }
 
-    const products = await getProducts();
-    const catalog = products
-      .slice(0, 150)
-      .map((p) => `${p.id} | ${p.category} | ${p.name} | ${String((p.tags && p.tags[0]) || '').slice(0, 70)}`)
+    let userGender = String(req.body.gender || '').trim().toLowerCase();
+    if (userGender === 'male' || userGender === 'boy' || userGender === 'man') userGender = 'men';
+    if (userGender === 'female' || userGender === 'girl' || userGender === 'woman') userGender = 'women';
+    const isAutoGender = !userGender || userGender === 'auto';
+
+    const allProducts = await getProducts();
+
+    // If gender is explicitly known (men or women), pre-filter catalog so Gemini only sees compatible items
+    const availableProducts = isAutoGender
+      ? allProducts
+      : allProducts.filter((p) => isProductAllowedForGender(p, userGender));
+
+    const catalog = availableProducts
+      .slice(0, 160)
+      .map((p) => {
+        const gTag = (p.gender || classifyGender(p)).toUpperCase();
+        return `${p.id} | [${gTag}] ${p.category} | ${p.name} | ${String((p.tags && p.tags[0]) || p.description || '').slice(0, 70)}`;
+      })
       .join('\n');
 
-    const look = await askJSON([
-      imagePart(req.file),
-      {
-        text:
-          'Tum ek expert personal fashion stylist ho. Di gayi photo ko analyze karo (person selfie, portrait ya outfit). ' +
-          'Agar photo mein insani chehra, outfit ya style nazar aaye to valid: true rakho. ' +
-          'Sirf JSON do: ' +
-          '{"valid": true, ' +
-          '"skin_tone": "fair|light|medium|olive|tan|deep|neutral", ' +
-          '"undertone": "warm|cool|neutral", ' +
-          '"face_shape": "oval|round|square|heart|long|versatile", ' +
-          '"hair": "short description in English", ' +
-          '"best_colors": ["4 to 6 simple English color names like Navy, Emerald, Olive, Burgundy, Beige, Soft Pink"], ' +
-          '"avoid_colors": ["2 to 3 colors"], ' +
-          '"jewelry_metal": "gold|silver|rose gold", ' +
-          '"style_tips": ["3 to 4 short actionable styling tips in simple English"], ' +
-          '"picks": [{"id": "product ID number", "why": "one short sentence explaining why it suits their palette or aesthetic"}]}. ' +
-          'picks mein neeche di gayi products ki list se 8 se 14 products chuno jo is person ke ' +
-          'tones aur aesthetic par sab se behtareen lagen. ' +
-          'Shoes, clothing, jewelry, watches aur accessories (bags, sunglasses, belts) har category mein se kam az kam ek chuno. ' +
-          'id bilkul waisi likho jaisi list mein hai (sirf ID number). ' +
-          'Sirf tab valid: false do agar image mein koi human, face, outfit ya fashion item bilkul na ho (jaise blank page ya abstract object).\n\n' +
-          `Products (ID | Category | Name | Description):\n${catalog}`,
-      },
-    ]);
+    let genderPromptInstructions = '';
+    if (userGender === 'men') {
+      genderPromptInstructions =
+        'CUSTOMER GENDER: MALE (Boy/Man).\n' +
+        'CRITICAL RULE: The customer is a male. You MUST ONLY recommend masculine and unisex products. ' +
+        'Under NO circumstances should you select any female/girls items (such as dresses, skirts, ladies handbags, heels, women sandals, earrings, pearl studs, hair scarves, women purses, pendants, makeup).';
+    } else if (userGender === 'women') {
+      genderPromptInstructions =
+        'CUSTOMER GENDER: FEMALE (Girl/Woman).\n' +
+        'CRITICAL RULE: The customer is a female. You MUST ONLY recommend feminine and unisex products. ' +
+        'Under NO circumstances should you select any male/boys items (such as men polo shirts, men check shirts, linen button shirts, men wallets).';
+    } else {
+      genderPromptInstructions =
+        'GENDER DETECTION AND STRICT FILTERING:\n' +
+        'Carefully analyze the face, hair and appearance in the photo to determine if the person is "male" or "female". ' +
+        'Set "detected_gender": "male" or "female" in the JSON.\n' +
+        'STRICT RULE: ' +
+        'If detected_gender is "male" (boy/man): You MUST ONLY pick items tagged [MEN] or [UNISEX]. Under NO circumstances pick [WOMEN] items (no dresses, skirts, ladies handbags, heels, women sandals, earrings, pearl studs, hair scarves, purses, women jewelry).\n' +
+        'If detected_gender is "female" (girl/woman): You MUST ONLY pick items tagged [WOMEN] or [UNISEX]. Under NO circumstances pick [MEN] items (no men polo shirts, check shirts, linen shirts, men wallets).';
+    }
 
-      if (look.valid === false) {
-        return res.status(422).json({
-          error: 'Please upload a photo of yourself, a portrait, or an outfit to get personalized styling advice.',
-        });
+    const promptText =
+      'Tum ek expert personal fashion stylist ho. Di gayi photo ko analyze karo (person selfie, portrait ya outfit). ' +
+      'Agar photo mein insani chehra, outfit ya style nazar aaye to valid: true rakho. ' +
+      `${genderPromptInstructions}\n\n` +
+      'Sirf JSON do: ' +
+      '{"valid": true, ' +
+      '"detected_gender": "male|female", ' +
+      '"skin_tone": "fair|light|medium|olive|tan|deep|neutral", ' +
+      '"undertone": "warm|cool|neutral", ' +
+      '"face_shape": "oval|round|square|heart|long|versatile", ' +
+      '"hair": "short description in English", ' +
+      '"best_colors": ["4 to 6 simple English color names like Navy, Emerald, Olive, Burgundy, Beige, Soft Pink"], ' +
+      '"avoid_colors": ["2 to 3 colors"], ' +
+      '"jewelry_metal": "gold|silver|rose gold", ' +
+      '"style_tips": ["3 to 4 short actionable styling tips in simple English"], ' +
+      '"picks": [{"id": "product ID number", "why": "one short sentence explaining why it suits their palette or aesthetic"}]}. ' +
+      'picks mein di gayi products ki list se 8 se 14 products chuno jo is person ke gender, ' +
+      'tones aur aesthetic par sab se behtareen lagen. ' +
+      'Shoes, clothing, jewelry, watches aur accessories (bags, sunglasses, belts) har category mein se kam az kam ek chuno. ' +
+      'id bilkul waisi likho jaisi list mein hai (sirf ID number). ' +
+      'Sirf tab valid: false do agar image mein koi human, face, outfit ya fashion item bilkul na ho (jaise blank page ya abstract object).\n\n' +
+      `Products (ID | [Gender] Category | Name | Description):\n${catalog}`;
+
+    const look = await askJSON([imagePart(req.file), { text: promptText }]);
+
+    if (look.valid === false) {
+      return res.status(422).json({
+        error: 'Please upload a photo of yourself, a portrait, or an outfit to get personalized styling advice.',
+      });
+    }
+
+    // Determine final target gender
+    let targetGender = userGender;
+    const detected = String(look.detected_gender || look.gender || '').toLowerCase();
+    if (isAutoGender) {
+      targetGender = /female|woman|girl/i.test(detected) ? 'women' : 'men';
+    }
+
+    look.target_gender = targetGender;
+    look.detected_gender = /female|woman|girl/i.test(detected) ? 'female' : 'male';
+    look.gender_label = targetGender === 'men' ? '👨 Men / Boys' : '👩 Women / Girls';
+
+    const byId = new Map(allProducts.map((p) => [String(p.id), p]));
+    const picks = (Array.isArray(look.picks) ? look.picks : [])
+      .map((x) => ({ p: byId.get(String(x && x.id)), why: String((x && x.why) || '').slice(0, 160) }))
+      .filter((x) => x.p && isProductAllowedForGender(x.p, targetGender));
+    delete look.picks;
+
+    const best = (look.best_colors || []).map((c) => String(c).toLowerCase());
+    const avoid = (look.avoid_colors || []).map((c) => String(c).toLowerCase());
+    const metal = String(look.jewelry_metal || '').toLowerCase();
+
+    const used = new Set();
+    const recommendations = {};
+    for (const [group, belongs] of Object.entries(GROUPS)) {
+      let chosen = picks
+        .filter((x) => belongs(x.p) && isProductAllowedForGender(x.p, targetGender) && !used.has(x.p.id))
+        .slice(0, 4)
+        .map((x) => ({ ...x.p, why: x.why || 'Complements your skin tone and recommended palette.' }));
+
+      if (!chosen.length) {
+        // Fallback ranking strictly filtered by gender
+        const ranked = allProducts
+          .filter((p) => belongs(p) && isProductAllowedForGender(p, targetGender) && !used.has(p.id))
+          .map((p) => {
+            let score = 0;
+            best.forEach((c) => { if (text(p).includes(c)) score += 2; });
+            avoid.forEach((c) => { if (text(p).includes(c)) score -= 2; });
+            if ((group === 'jewelry' || group === 'watches') && metal && text(p).includes(metal)) score += 2;
+            return { p, score };
+          })
+          .sort((a, b) => b.score - a.score);
+        chosen = ranked.slice(0, 4).map((x) => ({
+          ...x.p,
+          why: `Pairs harmoniously with your recommended ${look.best_colors && look.best_colors[0] ? look.best_colors[0] : 'color'} palette.`,
+        }));
       }
 
-      const byId = new Map(products.map((p) => [String(p.id), p]));
-      const picks = (Array.isArray(look.picks) ? look.picks : [])
-        .map((x) => ({ p: byId.get(String(x && x.id)), why: String((x && x.why) || '').slice(0, 160) }))
-        .filter((x) => x.p);
-      delete look.picks;
+      chosen.forEach((p) => used.add(p.id));
+      recommendations[group] = chosen;
+    }
 
-      const best = (look.best_colors || []).map((c) => String(c).toLowerCase());
-      const avoid = (look.avoid_colors || []).map((c) => String(c).toLowerCase());
-      const metal = String(look.jewelry_metal || '').toLowerCase();
-
-      const used = new Set();
-      const recommendations = {};
-      for (const [group, belongs] of Object.entries(GROUPS)) {
-        let chosen = picks
-          .filter((x) => belongs(x.p) && !used.has(x.p.id))
-          .slice(0, 4)
-      .map((x) => ({ ...x.p, why: x.why || 'Complements your skin tone and recommended palette.' }));
-
-        if (!chosen.length) {
-          // Fallback ranking
-          const ranked = products
-            .filter((p) => belongs(p) && !used.has(p.id))
-            .map((p) => {
-              let score = 0;
-              best.forEach((c) => { if (text(p).includes(c)) score += 2; });
-              avoid.forEach((c) => { if (text(p).includes(c)) score -= 2; });
-              if ((group === 'jewelry' || group === 'watches') && metal && text(p).includes(metal)) score += 2;
-              return { p, score };
-            })
-            .sort((a, b) => b.score - a.score);
-          chosen = ranked.slice(0, 4).map((x) => ({
-            ...x.p,
-            why: `Pairs harmoniously with your recommended ${look.best_colors && look.best_colors[0] ? look.best_colors[0] : 'color'} palette.`,
-          }));
-        }
-
-        chosen.forEach((p) => used.add(p.id));
-        recommendations[group] = chosen;
-      }
-
-      res.json({ analysis: look, recommendations });
-    }));
+    res.json({ analysis: look, recommendations });
+  }));
 
   // Upload errors
   router.use((err, req, res, next) => {

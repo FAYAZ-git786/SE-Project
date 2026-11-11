@@ -13,3 +13,14 @@ const Store = {
     try { localStorage.removeItem(key); } catch (e) { }
   }
 };
+
+/* Smart API Base: detects if page is opened via VS Code Live Server or custom port and directs to backend */
+const API_BASE = (function () {
+  if (typeof window !== 'undefined' && window.location) {
+    const port = window.location.port;
+    if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && port && port !== '3000') {
+      return 'http://localhost:3000/api';
+    }
+  }
+  return '/api';
+})();

@@ -4,7 +4,40 @@
   const drop = document.getElementById('drop');
   const input = document.getElementById('photo');
   const results = document.getElementById('results');
+  const genderSelector = document.getElementById('genderSelector');
   if (!drop || !input || !results) return;
+
+  let selectedGender = 'auto';
+  let currentFile = null;
+
+  const isLoggedIn = typeof Auth !== 'undefined' && Auth.current() && Auth.token();
+  if (!isLoggedIn) {
+    const lockBanner = document.createElement('div');
+    lockBanner.style.cssText = 'background:rgba(232,194,122,.15);border:1px solid rgba(232,194,122,.4);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap';
+    lockBanner.innerHTML = `
+      <div>
+        <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px">🔒 Account Required for AI Stylist</div>
+        <p style="font-size:13.5px;color:#e2deec;margin:0">AI features use karne ke liye pehle Login ya Register karein.</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a class="btn small" href="login.html?redirect=stylist.html">Log In</a>
+        <a class="btn small secondary" href="register.html?redirect=stylist.html">Register</a>
+      </div>`;
+    drop.parentNode.insertBefore(lockBanner, drop);
+  }
+
+  if (genderSelector) {
+    genderSelector.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-gender]');
+      if (!btn) return;
+      genderSelector.querySelectorAll('button').forEach((b) => b.classList.remove('act'));
+      btn.classList.add('act');
+      selectedGender = btn.getAttribute('data-gender') || 'auto';
+      if (currentFile) {
+        handle(currentFile);
+      }
+    });
+  }
 
   const MAX_BYTES = 4 * 1024 * 1024;
   const GROUPS = [
@@ -140,6 +173,8 @@
 
     const info = el('div');
     const facts = el('div');
+    const genderLabel = a.gender_label || (a.target_gender === 'men' || a.gender === 'male' || a.gender === 'men' ? '👨 Men / Boys' : '👩 Women / Girls');
+    facts.appendChild(chip('Styling for: ' + genderLabel));
     [['Skin tone', a.skin_tone], ['Undertone', a.undertone], ['Face shape', a.face_shape], ['Hair', a.hair]]
       .filter((f) => f[1])
       .forEach((f) => facts.appendChild(chip(f[0] + ': ' + f[1])));
@@ -182,13 +217,17 @@
     results.replaceChildren(box);
   }
 
-  async function callStylist(file) {
+  async function callStylist(file, gender) {
     if (window.AuraAI && typeof window.AuraAI.stylist === 'function') {
-      return await window.AuraAI.stylist(file);
+      return await window.AuraAI.stylist(file, gender);
     }
     const form = new FormData();
     form.append('image', file);
-    const res = await fetch(getApiEndpoint(), { method: 'POST', body: form });
+    if (gender) form.append('gender', gender);
+    const headers = {};
+    const token = typeof Auth !== 'undefined' ? Auth.token() : '';
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(getApiEndpoint(), { method: 'POST', headers, body: form });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || 'Failed to analyze styling.');
     return json;
@@ -196,6 +235,11 @@
 
   async function handle(file) {
     if (!file) return;
+    if (!isLoggedIn) {
+      say('AI Stylist use karne ke liye pehle login ya register karein 🔒', true);
+      setTimeout(() => location.href = 'login.html?redirect=stylist.html', 1200);
+      return;
+    }
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
       return say('Please choose a JPG, PNG or WebP photo.', true);
     }
@@ -203,12 +247,14 @@
       return say('That photo is over 4 MB. Please choose a smaller one.', true);
     }
 
+    currentFile = file;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = URL.createObjectURL(file);
 
-    say('Analysing your style and matching products...');
+    const genderText = selectedGender === 'men' ? ' (Men / Boys)' : selectedGender === 'women' ? ' (Women / Girls)' : '';
+    say(`Analysing your style${genderText} and matching products...`);
     try {
-      const data = await callStylist(file);
+      const data = await callStylist(file, selectedGender);
       show(data, photoUrl);
     } catch (err) {
       say(err.message || 'Could not complete style analysis.', true);

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS products (
   description TEXT NOT NULL DEFAULT '',
   image TEXT NOT NULL DEFAULT '',
   stock INTEGER NOT NULL DEFAULT 100,
+  gender TEXT NOT NULL DEFAULT 'unisex',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -59,6 +60,13 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+CREATE INDEX IF NOT EXISTS idx_products_gender ON products(gender);
 `);
+
+try {
+  db.exec("ALTER TABLE products ADD COLUMN gender TEXT NOT NULL DEFAULT 'unisex'");
+} catch (e) {
+  // column already exists
+}
 
 module.exports = db;

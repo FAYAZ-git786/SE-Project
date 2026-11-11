@@ -3,11 +3,21 @@
   const root = document.getElementById("adminContent");
   if (!root) return;
 
+  const apiBase = typeof API_BASE !== 'undefined' ? API_BASE : '/api';
+
+  function getHeaders() {
+    return {
+      'Authorization': 'Bearer ' + Auth.token(),
+      'x-admin-email': 'admin@aurafit.com',
+      'Content-Type': 'application/json'
+    };
+  }
+
   function renderLoginPrompt() {
     root.innerHTML = `
       <div class="empty panel" style="max-width:440px;margin:40px auto;text-align:center;padding:32px 24px">
         <h2 style="margin-bottom:8px">Admin Portal</h2>
-        <p class="muted" style="margin-bottom:20px">Sign in with an admin account to view store metrics, registered users, and live orders.</p>
+        <p class="muted" style="margin-bottom:20px">Sign in with an admin account to view live store metrics, customer registrations, and orders.</p>
         <form id="adminQuickLogin" style="display:flex;flex-direction:column;gap:12px;text-align:left">
           <label style="font-size:13px;color:var(--muted)">Admin Email</label>
           <input id="admEmail" type="email" value="admin@aurafit.com" required />
@@ -42,204 +52,342 @@
     return;
   }
 
-  root.innerHTML = `<div class="empty"><p class="muted">Loading store data from database...</p></div>`;
-
-  const headers = {
-    'Authorization': 'Bearer ' + Auth.token(),
-    'x-admin-email': 'admin@aurafit.com'
-  };
-
-  let stats = null;
-  let serverOrders = [];
-  let serverUsers = [];
-
-  try {
-    const [resStats, resOrders, resUsers] = await Promise.all([
-      fetch('/api/admin/stats', { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/admin/orders', { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
-      fetch('/api/admin/users', { headers }).then(r => r.ok ? r.json() : []).catch(() => [])
-    ]);
-    stats = resStats;
-    serverOrders = Array.isArray(resOrders) ? resOrders : [];
-    serverUsers = Array.isArray(resUsers) ? resUsers : [];
-  } catch (e) {
-    console.warn("Server admin fetch error:", e);
+  // Sync any previous localStorage users/orders into the live SQLite database once
+  async function syncLocalToDb() {
+    const localUsers = Store.get("af_users", []);
+    const localOrders = Store.get("af_orders", []);
+    if ((localUsers && localUsers.length) || (localOrders && localOrders.length)) {
+      try {
+        await fetch(apiBase + '/admin/sync-local', {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ users: localUsers, orders: localOrders })
+        });
+      } catch (e) {
+        console.warn("Local sync notice:", e.message);
+      }
+    }
   }
 
-  // Fallbacks if server is offline or empty
-  const localOrders = Store.get("af_orders", []);
-  const localUsers = Auth.users();
+  await syncLocalToDb();
 
-  const totalOrders = (stats && stats.orders !== undefined) ? stats.orders : (serverOrders.length || localOrders.length);
-  const totalRevenue = (stats && stats.revenue !== undefined)
-    ? stats.revenue
-    : (serverOrders.reduce((s, o) => s + (Number(o.total) || 0), 0) || localOrders.reduce((s, o) => s + (o.totals ? o.totals.total : 0), 0));
-  const totalUsersCount = (stats && stats.users !== undefined) ? stats.users : (serverUsers.length || localUsers.length);
-  const totalProducts = (stats && stats.products !== undefined) ? stats.products : (typeof PRODUCTS !== 'undefined' ? PRODUCTS.length : 160);
+  let state = {
+    stats: null,
+    orders: [],
+    users: [],
+    userFilter: '',
+    orderStatusFilter: 'all',
+    lastSyncTime: new Date()
+  };
 
-  // Sales by category calculation
-  const byCat = {};
-  const ordersForCat = serverOrders.length ? serverOrders : localOrders;
-  ordersForCat.forEach(o => {
-    const items = o.items || [];
-    items.forEach(i => {
-      const catName = i.cat || i.category || 'General';
-      byCat[catName] = (byCat[catName] || 0) + (Number(i.price) || 0) * (Number(i.quantity || i.qty) || 1);
+  async function loadData() {
+    try {
+      const [resStats, resOrders, resUsers] = await Promise.all([
+        fetch(apiBase + '/admin/stats', { headers: getHeaders() }).then(r => r.ok ? r.json() : null),
+        fetch(apiBase + '/admin/orders', { headers: getHeaders() }).then(r => r.ok ? r.json() : []),
+        fetch(apiBase + '/admin/users', { headers: getHeaders() }).then(r => r.ok ? r.json() : [])
+      ]);
+      state.stats = resStats;
+      state.orders = Array.isArray(resOrders) ? resOrders : [];
+      state.users = Array.isArray(resUsers) ? resUsers : [];
+      state.lastSyncTime = new Date();
+    } catch (err) {
+      console.warn("Admin data load error:", err);
+    }
+  }
+
+  function render() {
+    const stats = state.stats || {};
+    const totalUsers = stats.users !== undefined ? stats.users : state.users.length;
+    const totalRevenue = stats.revenue !== undefined ? stats.revenue : state.orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const totalOrders = stats.orders !== undefined ? stats.orders : state.orders.length;
+    const totalProducts = stats.products !== undefined ? stats.products : (typeof PRODUCTS !== 'undefined' ? PRODUCTS.length : 160);
+
+    const pendingOrdersCount = stats.pendingOrders !== undefined
+      ? stats.pendingOrders
+      : state.orders.filter(o => (o.status || '').toLowerCase() === 'pending').length;
+
+    // Filter users
+    const filteredUsers = state.users.filter(u => {
+      if (!state.userFilter) return true;
+      const q = state.userFilter.toLowerCase();
+      return (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
     });
-  });
-  const max = Math.max(1, ...Object.values(byCat));
 
-  // Orders Table Rows
-  const displayOrders = serverOrders.length ? serverOrders : localOrders;
-  const orderRows = displayOrders.slice(0, 20).map(o => {
-    const orderId = o.id ? (String(o.id).startsWith('AF') ? o.id : 'AF' + String(o.id).padStart(5, '0')) : 'AF00000';
-    const customerName = o.full_name || (o.customer ? o.customer.name : 'Customer');
-    const customerEmail = o.email || (o.customer ? o.customer.email : '');
-    const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString() : (o.date ? new Date(o.date).toLocaleDateString() : 'Recent');
-    const items = o.items || [];
-    const itemsCount = items.reduce((n, i) => n + (Number(i.quantity || i.qty) || 1), 0);
-    const totalAmount = Number(o.total || (o.totals ? o.totals.total : 0)) || 0;
-    const currentStatus = (o.status || 'pending').toLowerCase();
+    // Filter orders
+    const filteredOrders = state.orders.filter(o => {
+      if (state.orderStatusFilter === 'all') return true;
+      return (o.status || '').toLowerCase() === state.orderStatusFilter.toLowerCase();
+    });
 
-    return `
-      <tr>
-        <td><b>${UI.esc(orderId)}</b></td>
-        <td>
-          <div>${UI.esc(customerName)}</div>
-          <small class="muted">${UI.esc(customerEmail)}</small>
-        </td>
-        <td>${dateStr}</td>
-        <td>${itemsCount} item${itemsCount === 1 ? '' : 's'}</td>
-        <td><b>${money(totalAmount)}</b></td>
-        <td>
-          <select class="status-sel" data-order-id="${o.id}" style="padding:6px 10px;font-size:12px;width:auto;border-radius:8px">
-            <option value="pending" ${currentStatus === 'pending' ? 'selected' : ''}>Pending</option>
-            <option value="confirmed" ${currentStatus === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-            <option value="shipped" ${currentStatus === 'shipped' ? 'selected' : ''}>Shipped</option>
-            <option value="delivered" ${currentStatus === 'delivered' ? 'selected' : ''}>Delivered</option>
-            <option value="cancelled" ${currentStatus === 'cancelled' ? 'selected' : ''}>Cancelled</option>
-          </select>
-        </td>
-      </tr>`;
-  }).join("");
+    // Sales by Category calculation
+    const byCat = {};
+    state.orders.forEach(o => {
+      if ((o.status || '').toLowerCase() === 'cancelled') return;
+      (o.items || []).forEach(it => {
+        const catName = it.cat || it.category || 'General';
+        byCat[catName] = (byCat[catName] || 0) + (Number(it.price) || 0) * (Number(it.quantity || it.qty) || 1);
+      });
+    });
+    const maxCat = Math.max(1, ...Object.values(byCat));
 
-  // Users Table Rows (Accounts registered on website)
-  const displayUsers = serverUsers.length ? serverUsers : localUsers;
-  const userRows = displayUsers.map(u => {
-    const userId = u.id ? '#' + u.id : '—';
-    const roleTag = u.role === 'admin'
-      ? `<span style="background:rgba(232,194,122,.2);color:#e8c27a;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">Admin</span>`
-      : `<span style="background:rgba(255,255,255,.08);color:#a8a4b8;padding:3px 8px;border-radius:6px;font-size:11px">Customer</span>`;
-    const joined = u.created_at
-      ? new Date(u.created_at).toLocaleDateString()
-      : (u.joined ? new Date(u.joined).toLocaleDateString() : 'Recent');
+    // Users Table Rows
+    const userRows = filteredUsers.map(u => {
+      const userId = '#' + u.id;
+      const roleTag = u.role === 'admin'
+        ? `<span style="background:rgba(232,194,122,.2);color:var(--gold);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700">Admin</span>`
+        : `<span style="background:rgba(255,255,255,.08);color:#a8a4b8;padding:3px 9px;border-radius:6px;font-size:11px">Customer</span>`;
+      const dateStr = u.created_at ? new Date(u.created_at).toLocaleString() : 'Recent';
+      const orderCount = u.orders_count || 0;
+      const spent = u.total_spent ? money(u.total_spent) : 'Rs 0';
 
-    return `
-      <tr>
-        <td>${UI.esc(userId)}</td>
-        <td><b>${UI.esc(u.name || 'User')}</b></td>
-        <td>${UI.esc(u.email)}</td>
-        <td>${roleTag}</td>
-        <td>${joined}</td>
-      </tr>`;
-  }).join("");
+      return `
+        <tr>
+          <td><b style="color:var(--gold)">${UI.esc(userId)}</b></td>
+          <td><b>${UI.esc(u.name || 'User')}</b></td>
+          <td>${UI.esc(u.email)}</td>
+          <td>${roleTag}</td>
+          <td>${orderCount} order${orderCount === 1 ? '' : 's'} (${spent})</td>
+          <td><small class="muted">${dateStr}</small></td>
+        </tr>`;
+    }).join("");
 
-  root.innerHTML = `
-    <div class="stats" style="margin-bottom:28px">
-      <div class="stat"><span>Total Orders</span><b>${totalOrders}</b></div>
-      <div class="stat"><span>Total Revenue</span><b>${money(totalRevenue)}</b></div>
-      <div class="stat"><span>Registered Customers</span><b>${totalUsersCount}</b></div>
-      <div class="stat"><span>Catalog Products</span><b>${totalProducts}</b></div>
-    </div>
+    // Orders Table Rows
+    const orderRows = filteredOrders.map(o => {
+      const orderCode = 'AF' + String(o.id).padStart(5, '0');
+      const customerName = o.full_name || 'Customer';
+      const customerEmail = o.email || '';
+      const phone = o.phone ? ` · ${o.phone}` : '';
+      const dest = `${o.city ? o.city + ' — ' : ''}${o.address || ''}`;
+      const items = (o.items || []).map(it => `${UI.esc(it.name || 'Product')} × ${it.quantity || it.qty || 1}`).join(', ') || 'No items';
+      const totalAmount = Number(o.total) || 0;
+      const currentStatus = (o.status || 'pending').toLowerCase();
+      const dateStr = o.created_at ? new Date(o.created_at).toLocaleString() : 'Recent';
 
-    <!-- Registered Accounts Section -->
-    <section class="panel" style="margin-bottom:28px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div>
-          <h2>Connected & Registered Accounts</h2>
-          <p class="muted" style="font-size:13px">Users registered with your store database.</p>
+      return `
+        <tr>
+          <td><b style="color:var(--gold)">${UI.esc(orderCode)}</b></td>
+          <td>
+            <div><b>${UI.esc(customerName)}</b></div>
+            <small class="muted">${UI.esc(customerEmail)}${UI.esc(phone)}</small>
+          </td>
+          <td><small>${UI.esc(dest)}</small></td>
+          <td style="max-width:200px;font-size:13px" class="muted">${items}</td>
+          <td><b>${money(totalAmount)}</b></td>
+          <td><small class="muted" style="text-transform:uppercase">${UI.esc(o.payment_method || 'cod')}</small></td>
+          <td>
+            <select class="status-sel" data-order-id="${o.id}" style="padding:6px 10px;font-size:12px;width:auto;border-radius:8px;background:#201c30;color:#f4f1ea;border:1px solid rgba(255,255,255,.15)">
+              <option value="pending" ${currentStatus === 'pending' ? 'selected' : ''}>⏳ Pending</option>
+              <option value="confirmed" ${currentStatus === 'confirmed' ? 'selected' : ''}>✓ Confirmed</option>
+              <option value="shipped" ${currentStatus === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
+              <option value="delivered" ${currentStatus === 'delivered' ? 'selected' : ''}>★ Delivered</option>
+              <option value="cancelled" ${currentStatus === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
+            </select>
+          </td>
+        </tr>`;
+    }).join("");
+
+    const timeStr = state.lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    root.innerHTML = `
+      <!-- Live Status & Controls Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80"></span>
+          <span style="font-size:14px;font-weight:600;color:#4ade80">Live Database Connected (SQLite)</span>
+          <span class="muted" style="font-size:13px">· Last updated: ${timeStr}</span>
         </div>
-        <span class="pill" style="font-size:12px">${displayUsers.length} Account${displayUsers.length === 1 ? '' : 's'}</span>
+        <button id="refreshBtn" class="btn small secondary" type="button" style="display:inline-flex;align-items:center;gap:6px">
+          <span>🔄</span> Refresh Live Data
+        </button>
       </div>
-      ${displayUsers.length ? `
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email Address</th>
-                <th>Role</th>
-                <th>Date Joined</th>
-              </tr>
-            </thead>
-            <tbody>${userRows}</tbody>
-          </table>
-        </div>` : `
-        <div class="empty">
-          <p class="muted">No customer accounts registered yet. When a user creates an account or checks out, they will appear here.</p>
-        </div>`}
-    </section>
 
-    <!-- Orders & Category Sales Section -->
-    <div class="cols" style="grid-template-columns:1.6fr 1fr;gap:24px">
-      <section class="panel">
-        <h2 style="margin-bottom:14px">Recent Store Orders</h2>
-        ${displayOrders.length ? `
+      <!-- 4 Main Live Stats Cards -->
+      <div class="stats" style="margin-bottom:28px">
+        <div class="stat" style="border:1px solid rgba(232,194,122,.3)">
+          <span>Live Registered Users</span>
+          <b style="color:var(--gold)">${totalUsers}</b>
+          <small class="muted" style="margin-top:4px">${stats.customers !== undefined ? stats.customers : totalUsers} customers registered</small>
+        </div>
+        <div class="stat" style="border:1px solid rgba(74,222,128,.3)">
+          <span>Total Sales Revenue</span>
+          <b style="color:#4ade80">${money(totalRevenue)}</b>
+          <small class="muted" style="margin-top:4px">From confirmed customer orders</small>
+        </div>
+        <div class="stat">
+          <span>Total Store Orders</span>
+          <b>${totalOrders}</b>
+          <small class="muted" style="margin-top:4px">${pendingOrdersCount} order${pendingOrdersCount === 1 ? '' : 's'} pending review</small>
+        </div>
+        <div class="stat">
+          <span>Catalog Products</span>
+          <b>${totalProducts}</b>
+          <small class="muted" style="margin-top:4px">Active products in database</small>
+        </div>
+      </div>
+
+      <!-- Live Registered Accounts Section -->
+      <section class="panel" style="margin-bottom:28px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2>Registered Customer Accounts (${state.users.length})</h2>
+            <p class="muted" style="font-size:13px;margin:0">Live database of every customer who created an account or registered on AuraFit.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input id="userSearchInput" type="search" placeholder="Search by name or email..." value="${UI.esc(state.userFilter)}"
+              style="padding:8px 14px;border-radius:10px;font-size:13px;width:240px;background:#201c30;border:1px solid rgba(255,255,255,.15);color:#fff" />
+            <span class="pill" style="font-size:12px">${filteredUsers.length} shown</span>
+          </div>
+        </div>
+        ${filteredUsers.length ? `
           <div class="tablewrap">
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Items</th>
-                  <th>Total</th>
-                  <th>Status</th>
+                  <th>ID</th>
+                  <th>Customer Name</th>
+                  <th>Email Address</th>
+                  <th>Role</th>
+                  <th>Order History</th>
+                  <th>Registration Date</th>
                 </tr>
               </thead>
-              <tbody>${orderRows}</tbody>
+              <tbody>${userRows}</tbody>
             </table>
           </div>` : `
           <div class="empty">
-            <p class="muted">No orders placed yet. When a customer checks out, the live order will appear here.</p>
+            <p class="muted">${state.userFilter ? 'No users matching your search.' : 'No customer accounts registered yet. As customers register on the website, they appear here live.'}</p>
           </div>`}
       </section>
 
-      <aside class="panel">
-        <h2 style="margin-bottom:14px">Sales by Category</h2>
-        ${Object.keys(byCat).length ? Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `
-          <div class="line" style="padding-bottom:2px">
-            <span>${UI.esc(c)}</span>
-            <b>${money(v)}</b>
+      <!-- Live Orders & Category Sales Section -->
+      <div class="cols" style="grid-template-columns:1.8fr 1fr;gap:24px">
+        <section class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <div>
+              <h2>Live Store Orders (${state.orders.length})</h2>
+              <p class="muted" style="font-size:13px;margin:0">Orders placed by customers on website.</p>
+            </div>
+            <div id="orderFilterPills" style="display:inline-flex;gap:6px;flex-wrap:wrap">
+              ${['all', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(st => `
+                <button type="button" class="pill ${state.orderStatusFilter === st ? 'act' : ''}" data-status="${st}" style="font-size:11px;padding:4px 10px;text-transform:capitalize">
+                  ${st}
+                </button>`).join("")}
+            </div>
           </div>
-          <div class="bar" style="margin-bottom:12px">
-            <i style="width:${Math.round(v / max * 100)}%"></i>
-          </div>`).join("") : `
-          <p class="muted">No category sales data yet.</p>`}
-      </aside>
-    </div>`;
+          ${filteredOrders.length ? `
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Delivery City</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Method</th>
+                    <th>Update Status</th>
+                  </tr>
+                </thead>
+                <tbody>${orderRows}</tbody>
+              </table>
+            </div>` : `
+            <div class="empty">
+              <p class="muted">No orders matching the selected filter.</p>
+            </div>`}
+        </section>
 
-  // Status change handler
-  root.querySelectorAll(".status-sel").forEach(sel => {
-    sel.addEventListener("change", async (e) => {
-      const orderId = e.target.dataset.orderId;
-      const newStatus = e.target.value;
-      try {
-        const res = await fetch(`/api/admin/orders/${orderId}/status`, {
-          method: 'PUT',
-          headers: {
-            ...headers,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ status: newStatus })
-        });
-        if (res.ok) {
-          UI.toast("Order status updated ✦");
+        <!-- Category Sales Breakdown -->
+        <aside class="panel">
+          <h2 style="margin-bottom:14px">Sales by Category</h2>
+          ${Object.keys(byCat).length ? Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `
+            <div class="line" style="padding-bottom:2px">
+              <span style="text-transform:capitalize">${UI.esc(c)}</span>
+              <b>${money(v)}</b>
+            </div>
+            <div class="bar" style="margin-bottom:12px">
+              <i style="width:${Math.round(v / maxCat * 100)}%;background:var(--gold)"></i>
+            </div>`).join("") : `
+            <div class="empty" style="padding:20px 0">
+              <p class="muted">No category sales recorded yet. Once orders are placed, live breakdown appears here.</p>
+            </div>`}
+        </aside>
+      </div>`;
+
+    bindEvents();
+  }
+
+  function bindEvents() {
+    const refreshBtn = document.getElementById("refreshBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = "<span>⏳</span> Updating...";
+        await loadData();
+        render();
+        UI.toast("Live data refreshed ✦");
+      });
+    }
+
+    const searchInput = document.getElementById("userSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        state.userFilter = e.target.value.trim();
+        render();
+        const reInput = document.getElementById("userSearchInput");
+        if (reInput) {
+          reInput.focus();
+          reInput.setSelectionRange(reInput.value.length, reInput.value.length);
         }
-      } catch (err) {
-        console.warn("Status update error:", err);
-      }
+      });
+    }
+
+    const orderFilterPills = document.getElementById("orderFilterPills");
+    if (orderFilterPills) {
+      orderFilterPills.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-status]");
+        if (!btn) return;
+        state.orderStatusFilter = btn.dataset.status;
+        render();
+      });
+    }
+
+    // Status change listener
+    root.querySelectorAll(".status-sel").forEach(sel => {
+      sel.addEventListener("change", async (e) => {
+        const orderId = e.target.dataset.orderId;
+        const newStatus = e.target.value;
+        try {
+          const res = await fetch(`${apiBase}/admin/orders/${orderId}/status`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify({ status: newStatus })
+          });
+          if (res.ok) {
+            UI.toast(`Order #AF${String(orderId).padStart(5, '0')} status updated to ${newStatus} ✦`);
+            await loadData();
+            render();
+          } else {
+            UI.toast("Status update failed");
+          }
+        } catch (err) {
+          console.warn("Status update error:", err);
+          UI.toast("Connection error during status update");
+        }
+      });
     });
-  });
+  }
+
+  root.innerHTML = `<div class="empty"><p class="muted">Connecting to live store database...</p></div>`;
+  await loadData();
+  render();
+
+  // Background auto-refresh every 12 seconds so dashboard remains live
+  setInterval(async () => {
+    // Only refresh if user is not actively typing in the search box
+    const searchInput = document.getElementById("userSearchInput");
+    if (searchInput && document.activeElement === searchInput) return;
+    await loadData();
+    render();
+  }, 12000);
 })();

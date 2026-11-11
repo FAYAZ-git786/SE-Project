@@ -3,9 +3,9 @@ const db = require('../db');
 
 const router = express.Router();
 
-// GET /api/products?category=shoes&search=nike&minPrice=10&maxPrice=500&sort=price_asc&page=1&limit=24
+// GET /api/products?category=shoes&search=nike&minPrice=10&maxPrice=500&sort=price_asc&gender=men&page=1&limit=24
 router.get('/', (req, res) => {
-  const { category, search, minPrice, maxPrice, sort } = req.query;
+  const { category, search, minPrice, maxPrice, sort, gender } = req.query;
   const page = Math.max(parseInt(req.query.page) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 24, 1), 100);
 
@@ -15,6 +15,16 @@ router.get('/', (req, res) => {
   if (search) { where.push('(name LIKE ? OR description LIKE ?)'); params.push(`%${search}%`, `%${search}%`); }
   if (minPrice) { where.push('price >= ?'); params.push(Number(minPrice)); }
   if (maxPrice) { where.push('price <= ?'); params.push(Number(maxPrice)); }
+  if (gender) {
+    if (gender === 'men' || gender === 'male') {
+      where.push("(gender = 'men' OR gender = 'unisex')");
+    } else if (gender === 'women' || gender === 'female') {
+      where.push("(gender = 'women' OR gender = 'unisex')");
+    } else {
+      where.push('gender = ?');
+      params.push(gender);
+    }
+  }
 
   const orderBy = {
     price_asc: 'price ASC',

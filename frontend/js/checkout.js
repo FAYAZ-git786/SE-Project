@@ -1,6 +1,22 @@
 (function () {
   const form = document.getElementById("checkoutForm"), box = document.getElementById("summary");
   const s = Auth.current();
+  const token = Auth.token();
+  const isLoggedIn = !!(s && token);
+
+  const authNotice = document.createElement("div");
+  if (!isLoggedIn) {
+    authNotice.style.cssText = "background:rgba(232,194,122,.15);border:1px solid rgba(232,194,122,.4);padding:16px;border-radius:12px;margin-bottom:20px";
+    authNotice.innerHTML = `
+      <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:6px">🔒 Login / Registration Required</div>
+      <p style="font-size:13.5px;margin:0 0 12px;color:#e2deec">Order place karne ke liye pehle apna account login ya register karein. Aapki cart safe rahegi!</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn small" href="login.html?redirect=checkout.html">Log In</a>
+        <a class="btn small secondary" href="register.html?redirect=checkout.html">Create New Account</a>
+      </div>`;
+    form.insertBefore(authNotice, form.firstChild.nextSibling);
+  }
+
   if (s) {
     const nEl = document.getElementById("name"), eEl = document.getElementById("email");
     if (nEl && s.name) nEl.value = s.name;
@@ -20,6 +36,13 @@
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
+
+    if (!Auth.current() || !Auth.token()) {
+      UI.toast("Order place karne ke liye pehle login ya register karein 🔒");
+      setTimeout(() => location.href = "login.html?redirect=checkout.html", 1000);
+      return;
+    }
+
     const lines = Cart.lines();
     if (!lines.length) { UI.toast("Your cart is empty"); return; }
     const v = id => {
@@ -50,21 +73,28 @@
     };
 
     let serverOrder = null;
+    const apiBase = typeof API_BASE !== 'undefined' ? API_BASE : '/api';
     try {
-      const headers = { 'Content-Type': 'application/json' };
-      const token = Auth.token();
-      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + Auth.token()
+      };
 
-      const res = await fetch('/api/orders', {
+      const res = await fetch(apiBase + '/orders', {
         method: 'POST',
         headers,
         body: JSON.stringify(payload)
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        serverOrder = await res.json();
+        serverOrder = data;
+      } else if (res.status === 401) {
+        UI.toast(data.error || "Pehle login ya register karein 🔒");
+        setTimeout(() => location.href = "login.html?redirect=checkout.html", 1000);
+        return;
       }
     } catch (err) {
-      console.warn("Backend order sync fallback:", err);
+      console.warn("Backend order sync error:", err);
     }
 
     // Local copy for instant receipt on orders.html

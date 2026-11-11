@@ -26,13 +26,13 @@ function seedIfEmpty() {
       console.log(`Catalog auto-imported: ${count} products.`);
     } catch (e) {
       console.warn('Catalog auto-import warning, using fallback samples:', e.message);
-      const ins = db.prepare('INSERT INTO products (name, category, price, description, image, stock) VALUES (?, ?, ?, ?, ?, ?)');
+      const ins = db.prepare('INSERT INTO products (name, category, price, description, image, stock, gender) VALUES (?, ?, ?, ?, ?, ?, ?)');
       const samples = [
-        ['Wireless Earbuds', 'electronics', 49.99, 'Bluetooth 5.3 earbuds', '', 50],
-        ['Running Shoes', 'shoes', 79.0, 'Lightweight running shoes', '', 30],
-        ['Gold Plated Necklace', 'jewelry', 35.5, 'Elegant necklace', '', 20],
-        ['Cotton T-Shirt', 'clothing', 19.99, 'Soft cotton tee', '', 100],
-        ['Table Lamp', 'home-decor', 24.0, 'Minimal desk lamp', '', 40],
+        ['Wireless Earbuds', 'electronics', 49.99, 'Bluetooth 5.3 earbuds', '', 50, 'unisex'],
+        ['Running Shoes', 'shoes', 79.0, 'Lightweight running shoes', '', 30, 'unisex'],
+        ['Gold Plated Necklace', 'jewelry', 35.5, 'Elegant necklace', '', 20, 'women'],
+        ['Cotton T-Shirt', 'clothing', 19.99, 'Soft cotton tee', '', 100, 'unisex'],
+        ['Table Lamp', 'home', 24.0, 'Minimal desk lamp', '', 40, 'unisex'],
       ];
       db.transaction(() => samples.forEach((s) => ins.run(...s)))();
       console.log(`${samples.length} sample products add ho gaye`);

@@ -7,6 +7,22 @@
   const results = document.getElementById('results');
   if (!drop || !input || !preview || !results) return;
 
+  const isLoggedIn = typeof Auth !== 'undefined' && Auth.current() && Auth.token();
+  if (!isLoggedIn) {
+    const lockBanner = document.createElement('div');
+    lockBanner.style.cssText = 'background:rgba(232,194,122,.15);border:1px solid rgba(232,194,122,.4);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap';
+    lockBanner.innerHTML = `
+      <div>
+        <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px">🔒 Account Required for Photo Search</div>
+        <p style="font-size:13.5px;color:#e2deec;margin:0">AI features use karne ke liye pehle Login ya Register karein.</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a class="btn small" href="login.html?redirect=image-search.html">Log In</a>
+        <a class="btn small secondary" href="register.html?redirect=image-search.html">Register</a>
+      </div>`;
+    drop.parentNode.insertBefore(lockBanner, drop);
+  }
+
   const MAX_BYTES = 4 * 1024 * 1024;
   let previewUrl = null;
 
@@ -122,7 +138,10 @@
     // Direct fetch fallback
     const form = new FormData();
     form.append('image', file);
-    const res = await fetch(getApiEndpoint(), { method: 'POST', body: form });
+    const headers = {};
+    const token = typeof Auth !== 'undefined' ? Auth.token() : '';
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(getApiEndpoint(), { method: 'POST', headers, body: form });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || 'Failed to search photo.');
     return json;
@@ -130,6 +149,11 @@
 
   async function handle(file) {
     if (!file) return;
+    if (!isLoggedIn) {
+      say('Photo Search use karne ke liye pehle login ya register karein 🔒', true);
+      setTimeout(() => location.href = 'login.html?redirect=image-search.html', 1200);
+      return;
+    }
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
       say('Please choose a JPG, PNG or WebP photo.', true);
       return;

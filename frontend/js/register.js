@@ -26,7 +26,8 @@
       const r = await Auth.register(document.getElementById("name").value, document.getElementById("email").value, pw.value);
       if (!r.ok) return fail(r.error);
       msg.textContent = "Account created — welcome to AuraFit ✦"; msg.className = "alert ok"; msg.hidden = false;
-      setTimeout(() => location.href = "index.html", 700);
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      setTimeout(() => location.href = redirect || "index.html", 700);
     } finally {
       if (btn) btn.disabled = false;
     }
