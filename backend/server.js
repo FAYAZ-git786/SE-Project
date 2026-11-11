@@ -26,6 +26,7 @@ app.use('/backend', (req, res) => res.status(404).end());
 
 // Frontend (HTML/CSS/JS) serve karo; /shop likhne par shop.html khul jayega
 app.use(express.static(SITE_DIR, { extensions: ['html'] }));
+app.use('/admin', express.static(path.join(__dirname, '..', 'Admin portal'), { extensions: ['html'] }));
 
 app.use((err, req, res, next) => {
   console.error(err);
