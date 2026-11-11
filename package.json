@@ -1,0 +1,13 @@
+{
+  "name": "aurafit",
+  "version": "1.0.0",
+  "description": "AuraFit - AI-Powered E-Commerce Store",
+  "private": true,
+  "engines": {
+    "node": "20.18.0"
+  },
+  "scripts": {
+    "build": "cd backend && npm install",
+    "start": "cd backend && npm start"
+  }
+}

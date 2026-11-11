@@ -4,7 +4,7 @@
   "description": "AuraFit e-commerce backend (Express + SQLite)",
   "main": "server.js",
   "engines": {
-    "node": "20.x"
+    "node": "20.18.0"
   },
   "scripts": {
     "start": "node server.js",
