@@ -13,10 +13,11 @@ const router = express.Router();
 // Fallback models in case primary model is unavailable
 const MODELS = [...new Set([
   process.env.GEMINI_MODEL,
+  'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-3-flash-preview',
 ].filter(Boolean))];
 
 const CURRENCY = 'Rs';
@@ -130,7 +131,7 @@ function limiter(req, res, next) {
     try {
       await fn(req, res);
     } catch (err) {
-      console.error('AI error:', err.message);
+      console.error('AI error:', err.status || '', err.message);
       if (err.message === 'GEMINI_API_KEY_MISSING' || !process.env.GEMINI_API_KEY) {
         return res.status(503).json({
           error: 'Gemini API key is not configured on the server. Please add GEMINI_API_KEY in Render Environment Variables.',
@@ -145,10 +146,21 @@ function limiter(req, res, next) {
     }
   };
 
+  function isRetryableBusy(err) {
+    const status = err && err.status;
+    const msg = String((err && err.message) || '');
+    return status === 429 || status === 503 || /quota|exhausted|rate|busy|overloaded|unavailable/i.test(msg);
+  }
+
   function shouldFallbackModel(err) {
     const status = err && err.status;
     const msg = String((err && err.message) || '');
-    return status === 404 || status === 400 || status === 503 || /not found|not supported|deprecated|unavailable/i.test(msg);
+    return (
+      isRetryableBusy(err) ||
+      status === 404 ||
+      status === 400 ||
+      /not found|not supported|deprecated|no longer available/i.test(msg)
+    );
   }
 
   function parseModelJSON(rawText) {
@@ -162,27 +174,46 @@ function limiter(req, res, next) {
     }
   }
 
-  // Gemini se JSON mangwane ka helper with model fallback
-  async function askJSON(parts) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // Try configured and fallback Gemini models, with a brief retry on transient 429/503
+  async function generateWithFallback({ contents, config }) {
     let lastErr = null;
+    const busyModels = [];
     for (const model of MODELS) {
       try {
-        const response = await getClient().models.generateContent({
-          model,
-          contents: [{ role: 'user', parts }],
-          config: { responseMimeType: 'application/json', temperature: 0.2 },
-        });
-        return parseModelJSON(response.text);
+        return await getClient().models.generateContent({ model, contents, config });
       } catch (e) {
         lastErr = e;
         if (shouldFallbackModel(e)) {
-          console.warn(`Model ${model} not available, trying next fallback...`);
+          if (isRetryableBusy(e)) busyModels.push(model);
+          console.warn(`Model ${model} failed (${e.status || 'err'}: ${e.message}), trying next fallback...`);
           continue;
         }
         throw e;
       }
     }
+    if (busyModels.length) {
+      await wait(1200);
+      for (const model of busyModels.slice(0, 2)) {
+        try {
+          return await getClient().models.generateContent({ model, contents, config });
+        } catch (e) {
+          lastErr = e;
+          if (!shouldFallbackModel(e)) throw e;
+        }
+      }
+    }
     throw lastErr;
+  }
+
+  // Gemini se JSON mangwane ka helper with model fallback
+  async function askJSON(parts) {
+    const response = await generateWithFallback({
+      contents: [{ role: 'user', parts }],
+      config: { responseMimeType: 'application/json', temperature: 0.2 },
+    });
+    return parseModelJSON(response.text);
   }
 
   const imagePart = (file) => ({
@@ -234,22 +265,11 @@ function limiter(req, res, next) {
       { role: 'user', parts: [{ text: message }] },
     ];
 
-    let lastErr = null;
-    for (const model of MODELS) {
-      try {
-        const response = await getClient().models.generateContent({
-          model,
-          contents,
-          config: { systemInstruction, maxOutputTokens: 500, temperature: 0.5 },
-        });
-        return res.json({ reply: response.text });
-      } catch (e) {
-        lastErr = e;
-        if (shouldFallbackModel(e)) continue;
-        throw e;
-      }
-    }
-    throw lastErr;
+    const response = await generateWithFallback({
+      contents,
+      config: { systemInstruction, maxOutputTokens: 500, temperature: 0.5 },
+    });
+    return res.json({ reply: response.text });
   }));
 
   // ---------------------------------------------------------------------------
