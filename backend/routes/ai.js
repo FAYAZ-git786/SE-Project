@@ -137,11 +137,24 @@ function limiter(req, res, next) {
           error: 'Gemini API key is not configured on the server. Please add GEMINI_API_KEY in Render Environment Variables.',
         });
       }
-      const busy = err.status === 429 || /quota|exhausted|rate/i.test(err.message);
+      const rawMsg = String(err.message || '');
+      let cleanMsg = rawMsg;
+      try {
+        const parsed = JSON.parse(rawMsg);
+        if (parsed && parsed.error && parsed.error.message) cleanMsg = parsed.error.message;
+      } catch {}
+
+      if (/location is not supported/i.test(cleanMsg)) {
+        return res.status(400).json({
+          error: 'Gemini API is not supported from the server location. If hosted on Render, deploy the service in a US region (e.g. Oregon or Virginia) instead of EU/Frankfurt, or check your VPN.',
+        });
+      }
+
+      const busy = err.status === 429 || /quota|exhausted|rate/i.test(cleanMsg);
       res.status(busy ? 429 : 500).json({
         error: busy
           ? 'AI service is currently busy. Please wait a moment and try again.'
-          : (err.message || 'AI service could not process the request.'),
+          : (cleanMsg || 'AI service could not process the request.'),
       });
     }
   };
@@ -155,10 +168,12 @@ function limiter(req, res, next) {
   function shouldFallbackModel(err) {
     const status = err && err.status;
     const msg = String((err && err.message) || '');
+    if (/location is not supported|API key not valid|API_KEY_INVALID/i.test(msg)) {
+      return false;
+    }
     return (
       isRetryableBusy(err) ||
       status === 404 ||
-      status === 400 ||
       /not found|not supported|deprecated|no longer available/i.test(msg)
     );
   }
