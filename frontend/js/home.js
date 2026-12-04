@@ -14,7 +14,7 @@
 
   document.getElementById("cats").innerHTML = CATS.map(c => {
     const n = PRODUCTS.filter(p => p.cat === c.name).length;
-    return `<a class="cat" href="${c.file}"><img loading="lazy" src="${IMG(c.cover)}" alt="${c.name}"><div><b>${c.name}</b><span>${n} pieces</span></div></a>`;
+    return `<a class="cat" href="${c.file}"><img loading="lazy" src="${IMG(c.cover)}" alt="${c.name}"><div><b>${c.icon} ${c.name}</b><span>${n} pieces</span></div></a>`;
   }).join("");
 
   document.getElementById("featured").innerHTML = PRODUCTS.filter(p => p.featured).slice(0, 8).map(UI.card).join("");

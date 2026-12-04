@@ -40,11 +40,48 @@
   if (items.length || !errors.length) Store.set("af_cat_" + cat.name, { savedAt: Date.now(), products: items });
   buildCatalog();
 
-  /* 3. draw */
+  /* 3. layout & sidebar */
+  let layout = document.querySelector(".catalog-layout");
+  if (!layout && nav && section) {
+    layout = document.createElement("div");
+    layout.className = "catalog-layout";
+    nav.parentNode.insertBefore(layout, nav);
+
+    const sidebarMount = document.createElement("div");
+    sidebarMount.id = "sidebar-mount";
+    layout.appendChild(sidebarMount);
+
+    const mainWrap = document.createElement("div");
+    mainWrap.className = "catalog-main";
+    layout.appendChild(mainWrap);
+
+    const mobileMount = document.createElement("div");
+    mobileMount.id = "mobile-bar-mount";
+    mainWrap.appendChild(mobileMount);
+
+    mainWrap.appendChild(nav);
+    mainWrap.appendChild(section);
+  }
+
+  UI.sidebar({
+    active: cat.name,
+    container: document.getElementById("sidebar-mount"),
+    mobileContainer: document.getElementById("mobile-bar-mount")
+  });
+
+  /* 4. draw category controls and products */
   nav.innerHTML =
     (errors.length ? `<div class="alert err"><b>Please fix this in ${UI.esc(cat.file)}:</b><br>${errors.map(UI.esc).join("<br>")}</div>` : "") +
-    `<div class="tools"><div class="chips">${CATS.map(c => `<a class="chip ${c.name === cat.name ? "on" : ""}" href="${c.file}">${c.name}</a>`).join("")}</div>
-      <select id="sort" class="sort" aria-label="Sort products"><option value="featured">As listed</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
+    `<div class="tools">
+      <div class="chips">
+        ${CATS.map(c => `<a class="chip ${c.name === cat.name ? "on" : ""}" href="${c.file}"><span class="chip-icon">${c.icon}</span> <span>${c.name}</span></a>`).join("")}
+      </div>
+      <select id="sort" class="sort" aria-label="Sort products">
+        <option value="featured">Featured first</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+    </div>
     <p id="sub" class="muted"></p>`;
 
   const sort = document.getElementById("sort"), sub = document.getElementById("sub");
@@ -52,6 +89,7 @@
     const list = PRODUCTS.filter(p => p.cat === cat.name);
     if (sort.value === "low") list.sort((a, b) => a.price - b.price);
     else if (sort.value === "high") list.sort((a, b) => b.price - a.price);
+    else list.sort((a, b) => Number(b.featured) - Number(a.featured));
     sub.textContent = list.length + " product" + (list.length === 1 ? "" : "s") + " in " + cat.name;
     section.innerHTML = list.length
       ? list.map(p => UI.card(p, { link: false, anchor: true })).join("")

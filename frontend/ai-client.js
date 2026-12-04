@@ -3,6 +3,7 @@
 // (Image search aur stylist ke liye sirf apne wale page par bhi kaafi hai; chat widget har page par chalta hai.)
 
 (function () {
+  if (window.AuraAI) return;
   // Smart API Base: detects if page is opened via VS Code Live Server or custom port and directs to backend
   const API_BASE = (function () {
     if (typeof window !== 'undefined' && window.location) {

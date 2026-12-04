@@ -20,15 +20,22 @@
             <p class="lead">Browse a hand-picked collection of everyday essentials, personal style and home favourites.
             </p>
         </div>
-        <div class="tools">
-            <div class="chips" id="chips"></div><select id="sort" class="sort" aria-label="Sort products">
-                <option value="featured">Featured first</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-            </select>
+        <div class="catalog-layout">
+            <div id="sidebar-mount"></div>
+            <div class="catalog-main">
+                <div id="mobile-bar-mount"></div>
+                <div class="tools">
+                    <div class="chips" id="chips"></div>
+                    <select id="sort" class="sort" aria-label="Sort products">
+                        <option value="featured">Featured first</option>
+                        <option value="low">Price: low to high</option>
+                        <option value="high">Price: high to low</option>
+                    </select>
+                </div>
+                <p id="sub" class="muted"></p>
+                <div class="grid" id="grid" style="margin-top:18px"></div>
+            </div>
         </div>
-        <p id="sub" class="muted"></p>
-        <div class="grid" id="grid" style="margin-top:18px"></div>
     </main>
     <div id="site-footer"></div>
     <script src="js/data.js"></script>

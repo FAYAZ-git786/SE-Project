@@ -11,13 +11,13 @@ const { requireAuth } = require('../middleware/auth');
 const router = express.Router();
 
 // Fallback models in case primary model is unavailable
-const MODELS = [
+const MODELS = [...new Set([
   process.env.GEMINI_MODEL,
   'gemini-3.1-flash-lite',
   'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash',
-].filter(Boolean);
+].filter(Boolean))];
 
 const CURRENCY = 'Rs';
 
@@ -95,7 +95,7 @@ async function getProducts() {
     gender: p.gender || classifyGender(p),
     description: p.description || '',
     color: p.color || '',
-    image: p.image || p.image_url || p.img || p.thumbnail || '',
+    image: String(p.image || p.image_url || p.img || p.thumbnail || '').replace(/&amp;/g, '&'),
     tags: [p.description, p.tags].filter(Boolean),
   }));
 }
@@ -145,6 +145,23 @@ function limiter(req, res, next) {
     }
   };
 
+  function shouldFallbackModel(err) {
+    const status = err && err.status;
+    const msg = String((err && err.message) || '');
+    return status === 404 || status === 400 || status === 503 || /not found|not supported|deprecated|unavailable/i.test(msg);
+  }
+
+  function parseModelJSON(rawText) {
+    const clean = String(rawText || '').replace(/```json|```/gi, '').trim();
+    try {
+      return JSON.parse(clean);
+    } catch {
+      const match = clean.match(/\{[\s\S]*\}/);
+      if (match) return JSON.parse(match[0]);
+      throw new Error('AI returned an invalid JSON response.');
+    }
+  }
+
   // Gemini se JSON mangwane ka helper with model fallback
   async function askJSON(parts) {
     let lastErr = null;
@@ -155,11 +172,10 @@ function limiter(req, res, next) {
           contents: [{ role: 'user', parts }],
           config: { responseMimeType: 'application/json', temperature: 0.2 },
         });
-        const clean = String(response.text).replace(/```json|```/g, '').trim();
-        return JSON.parse(clean);
+        return parseModelJSON(response.text);
       } catch (e) {
         lastErr = e;
-        if (e.status === 404 || /not found/i.test(e.message)) {
+        if (shouldFallbackModel(e)) {
           console.warn(`Model ${model} not available, trying next fallback...`);
           continue;
         }
@@ -176,7 +192,7 @@ function limiter(req, res, next) {
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 4 * 1024 * 1024 },
-    fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype)),
+    fileFilter: (req, file, cb) => cb(null, /^image\/(jpe?g|png|webp)$/i.test(file.mimetype)),
   });
 
   const text = (p) => [p.name, p.category, p.color, ...(p.tags || [])].join(' ').toLowerCase();
@@ -229,7 +245,7 @@ function limiter(req, res, next) {
         return res.json({ reply: response.text });
       } catch (e) {
         lastErr = e;
-        if (e.status === 404 || /not found/i.test(e.message)) continue;
+        if (shouldFallbackModel(e)) continue;
         throw e;
       }
     }

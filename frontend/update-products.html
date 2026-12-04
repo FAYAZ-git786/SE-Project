@@ -66,7 +66,7 @@
                 const label = `${cat.file}: product ${i}` + (id ? ` (id "${id}")` : "");
                 const img = inner.match(/<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
                 const h3 = inner.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i), p = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-                const name = clean(h3 && decode(h3[1])), image = clean(img && (img[1] !== undefined ? img[1] : img[2]));
+                const name = clean(h3 && decode(h3[1])), image = clean(img && decode(img[1] !== undefined ? img[1] : img[2]));
                 const price = num(attr(a, "data-price")), old = num(attr(a, "data-old-price"));
                 const problems = [];
                 if (!id) problems.push('it has no id="..."'); else if (seen[id]) problems.push("this id is already used on this page");

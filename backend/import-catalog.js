@@ -89,7 +89,7 @@ function importCatalog() {
         String(p.cat || 'general').toLowerCase(),
         Number(p.price) || 0,
         p.desc || '',
-        p.image || '',
+        String(p.image || '').replace(/&amp;/g, '&'),
         p.inStock === false ? 0 : 30,
         p.gender || classifyGender(p)
       );

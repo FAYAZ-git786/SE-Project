@@ -29,7 +29,7 @@
   }
 
   root.addEventListener("click", e => {
-    const q = id => Cart.items().find(i => i.id === id).qty;
+    const q = id => (Cart.items().find(i => i.id === id) || {}).qty || 0;
     const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rm = e.target.closest("[data-rm]");
     if (inc) Cart.setQty(inc.dataset.inc, q(inc.dataset.inc) + 1);
     else if (dec) Cart.setQty(dec.dataset.dec, q(dec.dataset.dec) - 1);
