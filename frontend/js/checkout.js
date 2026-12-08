@@ -6,10 +6,10 @@
 
   const authNotice = document.createElement("div");
   if (!isLoggedIn) {
-    authNotice.style.cssText = "background:rgba(232,194,122,.15);border:1px solid rgba(232,194,122,.4);padding:16px;border-radius:12px;margin-bottom:20px";
+    authNotice.style.cssText = "background:var(--primary-soft);border:1px solid var(--border-accent);padding:16px;border-radius:12px;margin-bottom:20px";
     authNotice.innerHTML = `
-      <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:6px">🔒 Login / Registration Required</div>
-      <p style="font-size:13.5px;margin:0 0 12px;color:#e2deec">Order place karne ke liye pehle apna account login ya register karein. Aapki cart safe rahegi!</p>
+      <div style="font-weight:700;color:var(--primary-light);font-size:15px;margin-bottom:6px">🔒 Login / Registration Required</div>
+      <p style="font-size:13.5px;margin:0 0 12px;color:var(--text)">Order place karne ke liye pehle apna account login ya register karein. Aapki cart safe rahegi!</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn small" href="login.html?redirect=checkout.html">Log In</a>
         <a class="btn small secondary" href="register.html?redirect=checkout.html">Create New Account</a>

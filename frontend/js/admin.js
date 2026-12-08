@@ -16,12 +16,13 @@
   function renderLoginPrompt() {
     root.innerHTML = `
       <div class="empty panel" style="max-width:440px;margin:40px auto;text-align:center;padding:32px 24px">
+        <img src="assets/logo-icon.png" alt="AuraFit logo" width="48" height="48" style="height:48px;width:auto;margin:0 auto 14px;border-radius:12px;object-fit:contain">
         <h2 style="margin-bottom:8px">Admin Portal</h2>
         <p class="muted" style="margin-bottom:20px">Sign in with an admin account to view live store metrics, customer registrations, and orders.</p>
         <form id="adminQuickLogin" style="display:flex;flex-direction:column;gap:12px;text-align:left">
-          <label style="font-size:13px;color:var(--muted)">Admin Email</label>
+          <label style="font-size:13px;color:var(--text-muted)">Admin Email</label>
           <input id="admEmail" type="email" value="admin@aurafit.com" required />
-          <label style="font-size:13px;color:var(--muted)">Password</label>
+          <label style="font-size:13px;color:var(--text-muted)">Password</label>
           <input id="admPass" type="password" value="Admin@123" required />
           <div id="admErr" class="alert err" hidden style="margin-top:4px"></div>
           <button class="btn" type="submit" style="margin-top:10px">Log in to Admin Dashboard ✦</button>
@@ -135,15 +136,15 @@
     const userRows = filteredUsers.map(u => {
       const userId = '#' + u.id;
       const roleTag = u.role === 'admin'
-        ? `<span style="background:rgba(232,194,122,.2);color:var(--gold);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700">Admin</span>`
-        : `<span style="background:rgba(255,255,255,.08);color:#a8a4b8;padding:3px 9px;border-radius:6px;font-size:11px">Customer</span>`;
+        ? `<span style="background:var(--primary-soft);color:var(--primary-light);border:1px solid var(--border-accent);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700">Admin</span>`
+        : `<span style="background:var(--surface-tint);color:var(--text-muted);padding:3px 9px;border-radius:6px;font-size:11px">Customer</span>`;
       const dateStr = u.created_at ? new Date(u.created_at).toLocaleString() : 'Recent';
       const orderCount = u.orders_count || 0;
       const spent = u.total_spent ? money(u.total_spent) : 'Rs 0';
 
       return `
         <tr>
-          <td><b style="color:var(--gold)">${UI.esc(userId)}</b></td>
+          <td><b style="color:var(--primary-light)">${UI.esc(userId)}</b></td>
           <td><b>${UI.esc(u.name || 'User')}</b></td>
           <td>${UI.esc(u.email)}</td>
           <td>${roleTag}</td>
@@ -166,7 +167,7 @@
 
       return `
         <tr>
-          <td><b style="color:var(--gold)">${UI.esc(orderCode)}</b></td>
+          <td><b style="color:var(--primary-light)">${UI.esc(orderCode)}</b></td>
           <td>
             <div><b>${UI.esc(customerName)}</b></div>
             <small class="muted">${UI.esc(customerEmail)}${UI.esc(phone)}</small>
@@ -176,7 +177,7 @@
           <td><b>${money(totalAmount)}</b></td>
           <td><small class="muted" style="text-transform:uppercase">${UI.esc(o.payment_method || 'cod')}</small></td>
           <td>
-            <select class="status-sel" data-order-id="${o.id}" style="padding:6px 10px;font-size:12px;width:auto;border-radius:8px;background:#201c30;color:#f4f1ea;border:1px solid rgba(255,255,255,.15)">
+            <select class="status-sel" data-order-id="${o.id}" style="padding:6px 10px;font-size:12px;width:auto;border-radius:8px;background:var(--bg);color:var(--text);border:1px solid var(--border)">
               <option value="pending" ${currentStatus === 'pending' ? 'selected' : ''}>⏳ Pending</option>
               <option value="confirmed" ${currentStatus === 'confirmed' ? 'selected' : ''}>✓ Confirmed</option>
               <option value="shipped" ${currentStatus === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
@@ -193,8 +194,9 @@
       <!-- Live Status & Controls Header -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:14px">
         <div style="display:flex;align-items:center;gap:10px">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80"></span>
-          <span style="font-size:14px;font-weight:600;color:#4ade80">Live Database Connected (SQLite)</span>
+          <img src="assets/logo-icon.png" alt="AuraFit logo" width="28" height="28" style="height:28px;width:auto;border-radius:7px;object-fit:contain">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--success);box-shadow:0 0 10px var(--success)"></span>
+          <span style="font-size:14px;font-weight:600;color:var(--success-text)">Live Database Connected (SQLite)</span>
           <span class="muted" style="font-size:13px">· Last updated: ${timeStr}</span>
         </div>
         <button id="refreshBtn" class="btn small secondary" type="button" style="display:inline-flex;align-items:center;gap:6px">
@@ -204,14 +206,14 @@
 
       <!-- 4 Main Live Stats Cards -->
       <div class="stats" style="margin-bottom:28px">
-        <div class="stat" style="border:1px solid rgba(232,194,122,.3)">
+        <div class="stat" style="border:1px solid var(--border-accent)">
           <span>Live Registered Users</span>
-          <b style="color:var(--gold)">${totalUsers}</b>
+          <b style="color:var(--primary-light)">${totalUsers}</b>
           <small class="muted" style="margin-top:4px">${stats.customers !== undefined ? stats.customers : totalUsers} customers registered</small>
         </div>
-        <div class="stat" style="border:1px solid rgba(74,222,128,.3)">
+        <div class="stat" style="border:1px solid var(--success-border)">
           <span>Total Sales Revenue</span>
-          <b style="color:#4ade80">${money(totalRevenue)}</b>
+          <b style="color:var(--success-text)">${money(totalRevenue)}</b>
           <small class="muted" style="margin-top:4px">From confirmed customer orders</small>
         </div>
         <div class="stat">
@@ -235,7 +237,7 @@
           </div>
           <div style="display:flex;gap:10px;align-items:center">
             <input id="userSearchInput" type="search" placeholder="Search by name or email..." value="${UI.esc(state.userFilter)}"
-              style="padding:8px 14px;border-radius:10px;font-size:13px;width:240px;background:#201c30;border:1px solid rgba(255,255,255,.15);color:#fff" />
+              style="padding:8px 14px;border-radius:10px;font-size:13px;width:240px;background:var(--bg);border:1px solid var(--border);color:var(--text)" />
             <span class="pill" style="font-size:12px">${filteredUsers.length} shown</span>
           </div>
         </div>
@@ -306,7 +308,7 @@
               <b>${money(v)}</b>
             </div>
             <div class="bar" style="margin-bottom:12px">
-              <i style="width:${Math.round(v / maxCat * 100)}%;background:var(--gold)"></i>
+              <i style="width:${Math.round(v / maxCat * 100)}%;background:var(--grad-hero)"></i>
             </div>`).join("") : `
             <div class="empty" style="padding:20px 0">
               <p class="muted">No category sales recorded yet. Once orders are placed, live breakdown appears here.</p>

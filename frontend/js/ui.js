@@ -47,7 +47,7 @@ const UI = {
       ? `<a class="dl" href="${BASE}orders.html">Orders</a>${s.admin ? `<a class="dl" href="${BASE}admin.html">Admin</a>` : ""}<a class="dl" href="#" id="logoutBtn2">Log out (${UI.esc(s.name.split(" ")[0])})</a>`
       : `<a class="dl" href="${BASE}login.html">Log in</a><a class="dl" href="${BASE}register.html">Create account</a>`;
     el.innerHTML = `<div class="topbar wrap">
-        <a class="brand" href="${BASE}index.html"><img class="logo" src="${BASE}assets/logo-icon.png" alt="" width="40" height="40"><span>Aura<em>Fit</em></span></a>
+        <a class="brand" href="${BASE}index.html"><img class="logo" src="${BASE}assets/logo-icon.png" alt="AuraFit logo" width="40" height="40"><span>Aura<em>Fit</em></span></a>
         <nav class="nav" aria-label="Main">${nav}</nav>
         <div class="actions">
           <form class="hsearch" data-search role="search"><input type="search" placeholder="Search products" aria-label="Search products"><button aria-label="Search">⌕</button></form>
@@ -263,7 +263,7 @@ const UI = {
     const el = document.getElementById("site-footer");
     if (!el) return;
     el.innerHTML = `<div class="wrap"><div class="fgrid">
-      <div><a href="${BASE}index.html" aria-label="AuraFit home"><img class="flogo" src="${BASE}assets/logo.png" alt="AuraFit Online Shopping" width="150" height="150"></a><p>Thoughtful essentials and little luxuries for your everyday style.</p></div>
+      <div><a href="${BASE}index.html" aria-label="AuraFit home"><img class="flogo" src="${BASE}assets/logo.png" alt="AuraFit logo" width="150" height="150"></a><p>Thoughtful essentials and little luxuries for your everyday style.</p></div>
       <div><h4>Shop</h4><a href="${BASE}shop.html">🛍️ All products</a>${CATS.map(c => `<a href="${BASE}${c.file}">${c.icon} ${c.name}</a>`).join("")}</div>
       <div><h4>Discover</h4><a href="${BASE}stylist.html">AI Stylist</a><a href="${BASE}image-search.html">Photo Search</a><a href="${BASE}cart.html">Your cart</a></div>
       <div><h4>Account</h4><a href="${BASE}login.html">Log in</a><a href="${BASE}register.html">Register</a><a href="${BASE}orders.html">Orders</a></div>

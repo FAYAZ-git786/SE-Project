@@ -10,11 +10,11 @@
   const isLoggedIn = typeof Auth !== 'undefined' && Auth.current() && Auth.token();
   if (!isLoggedIn) {
     const lockBanner = document.createElement('div');
-    lockBanner.style.cssText = 'background:rgba(232,194,122,.15);border:1px solid rgba(232,194,122,.4);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap';
+    lockBanner.style.cssText = 'background:var(--primary-soft);border:1px solid var(--border-accent);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap';
     lockBanner.innerHTML = `
       <div>
-        <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px">🔒 Account Required for Photo Search</div>
-        <p style="font-size:13.5px;color:#e2deec;margin:0">AI features use karne ke liye pehle Login ya Register karein.</p>
+        <div style="font-weight:700;color:var(--primary-light);font-size:15px;margin-bottom:4px">🔒 Account Required for Photo Search</div>
+        <p style="font-size:13.5px;color:var(--text);margin:0">AI features use karne ke liye pehle Login ya Register karein.</p>
       </div>
       <div style="display:flex;gap:10px">
         <a class="btn small" href="login.html?redirect=image-search.html">Log In</a>
@@ -43,7 +43,7 @@
     results.hidden = false;
     const p = document.createElement('p');
     p.className = isError ? 'muted' : 'muted';
-    if (isError) p.style.color = '#ff6b6b';
+    if (isError) p.style.color = 'var(--error-text, #EF4444)';
     p.setAttribute('role', 'status');
     p.textContent = text;
     results.replaceChildren(p);

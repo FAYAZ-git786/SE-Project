@@ -7,7 +7,7 @@
   pw.addEventListener("input", () => {
     const s = score(pw.value);
     bar.style.width = s * 20 + "%";
-    bar.style.background = s <= 2 ? "var(--bad)" : s <= 3 ? "var(--gold)" : "var(--ok)";
+    bar.style.background = s <= 2 ? "var(--error)" : s <= 3 ? "var(--warning)" : "var(--success)";
   });
   toggle.addEventListener("click", () => {
     const show = pw.type === "password";

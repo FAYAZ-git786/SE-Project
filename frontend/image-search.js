@@ -27,7 +27,7 @@
     results.hidden = false;
     const p = document.createElement('p');
     p.className = isError ? 'muted' : 'muted';
-    if (isError) p.style.color = '#ff6b6b';
+    if (isError) p.style.color = 'var(--error-text, #EF4444)';
     p.setAttribute('role', 'status');
     p.textContent = text;
     results.replaceChildren(p);
