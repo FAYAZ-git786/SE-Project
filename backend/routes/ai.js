@@ -288,6 +288,144 @@ function limiter(req, res, next) {
   }));
 
   // ---------------------------------------------------------------------------
+  // 2B) AI VOICE ASSISTANT (conversational + cart & order actions)
+  // ---------------------------------------------------------------------------
+  const ALLOWED_VOICE_PAGES = new Set([
+    'index.html', 'shop.html', 'cart.html', 'checkout.html', 'orders.html',
+    'stylist.html', 'image-search.html', 'shoes.html', 'clothing.html',
+    'electronics.html', 'jewelry.html', 'home-decor.html', 'beauty.html',
+    'accessories.html', 'bags.html', 'sports.html', 'kitchen.html',
+  ]);
+
+  router.post('/voice', requireAuth, limiter, wrap(async (req, res) => {
+    const transcript = String(req.body.transcript || req.body.message || '').trim();
+    if (!transcript || transcript.length > 800) {
+      return res.status(400).json({ error: 'Voice command is empty or too long (max 800 characters).' });
+    }
+
+    const history = Array.isArray(req.body.history) ? req.body.history.slice(-10) : [];
+    const clientCart = Array.isArray(req.body.cart) ? req.body.cart.slice(0, 30) : [];
+    const currentPage = String(req.body.currentPage || 'index.html').slice(0, 60);
+    const userInfo = req.body.user && typeof req.body.user === 'object' ? req.body.user : {};
+
+    const products = await getProducts();
+    const catalogLines = products
+      .slice(0, 200)
+      .map((p) => `${p.id} | ${p.name} | ${p.category} | ${CURRENCY} ${p.price}`)
+      .join('\n');
+
+    const cartLines = clientCart.length
+      ? clientCart.map((c) => `${c.id || ''} | ${c.name} | qty:${c.qty || 1} | ${CURRENCY} ${c.price || 0}`).join('\n')
+      : '(cart is currently empty)';
+
+    const systemInstruction =
+      'You are AuraFit AI Voice Assistant, a helpful, natural-sounding voice shopping concierge for the AuraFit online store. ' +
+      'Respond in clear, natural English suitable for being spoken aloud by Text-to-Speech (1 to 3 concise sentences, NO markdown, NO asterisks, NO bullet lists, NO emojis). ' +
+      'You can both answer questions AND execute shopping actions for the user.\n\n' +
+      'Return ONLY valid JSON matching this schema:\n' +
+      '{\n' +
+      '  "reply": "Short spoken response to the user",\n' +
+      '  "actions": [\n' +
+      '    {"type": "add_to_cart", "productName": "exact name from catalog", "productId": "exact id from catalog", "qty": 1},\n' +
+      '    {"type": "remove_from_cart", "productName": "exact name", "productId": "id"},\n' +
+      '    {"type": "set_qty", "productName": "exact name", "productId": "id", "qty": 2},\n' +
+      '    {"type": "clear_cart"},\n' +
+      '    {"type": "search", "query": "search keywords", "category": "optional category name or empty"},\n' +
+      '    {"type": "navigate", "page": "cart.html"},\n' +
+      '    {"type": "place_order", "fullName": "customer name", "address": "street address", "city": "city", "phone": "phone or postal code", "paymentMethod": "Cash on Delivery"}\n' +
+      '  ]\n' +
+      '}\n\n' +
+      'ACTION RULES:\n' +
+      '1. Only include actions that the user asked for or clearly confirmed. If they are only asking a question, return "actions": [].\n' +
+      '2. For add_to_cart / remove_from_cart / set_qty, match ONLY real products from the Catalog below and include both exact productName and productId.\n' +
+      '3. If the user says "order <product>" or "buy <product>" without having it in the cart yet, add it with add_to_cart first! If they also want to checkout/proceed, either navigate to checkout.html OR ask for their delivery address, city, and phone/postal code so you can complete the order immediately.\n' +
+      '4. If the user wants to proceed/checkout and the cart already has items (or you just added an item in this turn):\n' +
+      '   - If they have NOT provided address, city, and phone/postal code yet (either in this message or recent conversation history), do NOT emit place_order yet; navigate to checkout.html only if they explicitly asked to open checkout, otherwise stay and politely ask for their street address, city, and phone or postal code.\n' +
+      '   - Once you have address, city, and phone/postal code (using customer name from their profile if they did not say another name, and "Cash on Delivery" if payment method was not specified; valid methods: "Cash on Delivery", "JazzCash", "Easypaisa", "Bank Transfer"), emit place_order so the order is immediately submitted and confirmed!\n' +
+      `5. Valid pages for navigate: ${[...ALLOWED_VOICE_PAGES].join(', ')}.\n\n` +
+      `Customer Profile: Name="${String(userInfo.name || 'Customer')}", Current Page="${currentPage}"\n` +
+      `Current Cart:\n${cartLines}\n\n` +
+      `Catalog (ID | Name | Category | Price):\n${catalogLines || '(catalog is empty)'}`;
+
+    const contents = [
+      ...history
+        .filter((h) => h && typeof h.text === 'string' && h.text.length <= 800)
+        .map((h) => ({
+          role: h.role === 'user' ? 'user' : 'model',
+          parts: [{ text: h.text }],
+        })),
+      { role: 'user', parts: [{ text: transcript }] },
+    ];
+
+    const response = await generateWithFallback({
+      contents,
+      config: {
+        systemInstruction,
+        responseMimeType: 'application/json',
+        maxOutputTokens: 700,
+        temperature: 0.25,
+      },
+    });
+
+    const parsed = parseModelJSON(response.text);
+    const byId = new Map(products.map((p) => [String(p.id), p]));
+    const byName = new Map(products.map((p) => [String(p.name || '').toLowerCase(), p]));
+
+    const rawActions = Array.isArray(parsed.actions) ? parsed.actions : [];
+    const safeActions = [];
+    for (const act of rawActions) {
+      if (!act || typeof act.type !== 'string') continue;
+      const t = act.type.trim();
+      if (t === 'add_to_cart' || t === 'remove_from_cart' || t === 'set_qty') {
+        const match =
+          byId.get(String(act.productId || '')) ||
+          byName.get(String(act.productName || '').toLowerCase().trim()) ||
+          products.find((p) => String(p.name || '').toLowerCase().includes(String(act.productName || '').toLowerCase().trim()));
+        if (match) {
+          safeActions.push({
+            type: t,
+            productId: String(match.id),
+            productName: match.name,
+            price: match.price,
+            category: match.category,
+            qty: Math.max(1, Math.min(20, parseInt(act.qty, 10) || 1)),
+          });
+        }
+      } else if (t === 'clear_cart') {
+        safeActions.push({ type: 'clear_cart' });
+      } else if (t === 'search') {
+        safeActions.push({
+          type: 'search',
+          query: String(act.query || '').slice(0, 120),
+          category: String(act.category || '').slice(0, 60),
+        });
+      } else if (t === 'navigate') {
+        const page = String(act.page || '').trim().toLowerCase();
+        if (ALLOWED_VOICE_PAGES.has(page)) {
+          safeActions.push({ type: 'navigate', page });
+        }
+      } else if (t === 'place_order') {
+        const address = String(act.address || '').trim();
+        const city = String(act.city || '').trim();
+        const phone = String(act.phone || act.postal || '').trim();
+        if (address && city) {
+          safeActions.push({
+            type: 'place_order',
+            fullName: String(act.fullName || userInfo.name || 'Customer').trim().slice(0, 100),
+            address: address.slice(0, 200),
+            city: city.slice(0, 80),
+            phone: phone.slice(0, 40),
+            paymentMethod: String(act.paymentMethod || 'Cash on Delivery').trim().slice(0, 60),
+          });
+        }
+      }
+    }
+
+    const reply = String(parsed.reply || '').trim() || 'Done. How else can I help you?';
+    return res.json({ reply, actions: safeActions });
+  }));
+
+  // ---------------------------------------------------------------------------
   // 3) IMAGE-BASED PRODUCT SEARCH
   // ---------------------------------------------------------------------------
   router.post('/image-search', requireAuth, limiter, upload.single('image'), wrap(async (req, res) => {
