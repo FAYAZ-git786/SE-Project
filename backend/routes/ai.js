@@ -262,9 +262,9 @@ function limiter(req, res, next) {
 
     const systemInstruction =
       'You are the friendly shopping assistant for the AuraFit online store. ' +
-      'Always reply in clear, natural English. ' +
+      'Detect the user\'s language automatically: if they write in English, reply in English; if they write in Roman Urdu or Urdu script, reply in clear, natural Roman Urdu (using clean Latin spelling). ' +
       'Only answer questions related to AuraFit, products, shopping, orders, and delivery; ' +
-      'politely decline unrelated topics. Keep replies concise (4-5 lines max). ' +
+      'politely decline unrelated topics. Keep replies concise (3-4 lines max). ' +
       'When suggesting products, only recommend items from the list below with their exact name and price. ' +
       'If an item is not in the list, clearly state that it is currently unavailable. ' +
       'Do not invent delivery, return, or pricing policies.\n\n' +
@@ -320,10 +320,13 @@ function limiter(req, res, next) {
 
     const systemInstruction =
       'You are AuraFit AI Voice Assistant, a helpful, natural-sounding voice shopping concierge for the AuraFit online store. ' +
-      'Respond in clear, natural English suitable for being spoken aloud by Text-to-Speech (1 to 3 concise sentences, NO markdown, NO asterisks, NO bullet lists, NO emojis). ' +
-      'You can both answer questions AND execute shopping actions for the user.\n\n' +
+      'LANGUAGE MATCHING (CRITICAL): Detect whether the customer spoke/wrote in English OR in Roman Urdu / Urdu / Hindi. ' +
+      '- If they used English: reply in clear, natural English. ' +
+      '- If they used Roman Urdu, Urdu script, or Hindi words (like "mujhe", "karo", "chahiye", "dikhao", "order karna hai", "batao", "kitne ka", or Urdu/Arabic script): reply in clear, polite, easy-to-pronounce Roman Urdu written in simple Latin letters (never use Urdu/Arabic script in reply, and avoid text slang like "khr", "nhi", "plz" — write full clean words like "ji bilkul", "aap ka", "nahi", "kar dein", "shukriya"). ' +
+      'Keep "reply" concise (1 to 2 short sentences, NO markdown, NO asterisks, NO bullet lists, NO emojis) so Text-to-Speech speaks it smoothly.\n\n' +
       'Return ONLY valid JSON matching this schema:\n' +
       '{\n' +
+      '  "lang": "en" or "ur",\n' +
       '  "reply": "Short spoken response to the user",\n' +
       '  "actions": [\n' +
       '    {"type": "add_to_cart", "productName": "exact name from catalog", "productId": "exact id from catalog", "qty": 1},\n' +
@@ -336,9 +339,9 @@ function limiter(req, res, next) {
       '  ]\n' +
       '}\n\n' +
       'ACTION RULES:\n' +
-      '1. Only include actions that the user asked for or clearly confirmed. If they are only asking a question, return "actions": [].\n' +
+      '1. Only include actions that the user asked for or clearly confirmed (in English or Roman Urdu/Urdu). If they are only asking a question, return "actions": [].\n' +
       '2. For add_to_cart / remove_from_cart / set_qty, match ONLY real products from the Catalog below and include both exact productName and productId.\n' +
-      '3. If the user says "order <product>" or "buy <product>" without having it in the cart yet, add it with add_to_cart first! If they also want to checkout/proceed, either navigate to checkout.html OR ask for their delivery address, city, and phone/postal code so you can complete the order immediately.\n' +
+      '3. If the user says "order <product>" / "buy <product>" / "<product> order karo" / "cart mein daalo" without having it in the cart yet, add it with add_to_cart first! If they also want to checkout/proceed, ask for their delivery address, city, and phone/postal code (in their language) unless already given.\n' +
       '4. If the user wants to proceed/checkout and the cart already has items (or you just added an item in this turn):\n' +
       '   - If they have NOT provided address, city, and phone/postal code yet (either in this message or recent conversation history), do NOT emit place_order yet; navigate to checkout.html only if they explicitly asked to open checkout, otherwise stay and politely ask for their street address, city, and phone or postal code.\n' +
       '   - Once you have address, city, and phone/postal code (using customer name from their profile if they did not say another name, and "Cash on Delivery" if payment method was not specified; valid methods: "Cash on Delivery", "JazzCash", "Easypaisa", "Bank Transfer"), emit place_order so the order is immediately submitted and confirmed!\n' +
@@ -422,7 +425,8 @@ function limiter(req, res, next) {
     }
 
     const reply = String(parsed.reply || '').trim() || 'Done. How else can I help you?';
-    return res.json({ reply, actions: safeActions });
+    const lang = parsed.lang === 'ur' ? 'ur' : 'en';
+    return res.json({ reply, lang, actions: safeActions });
   }));
 
   // ---------------------------------------------------------------------------

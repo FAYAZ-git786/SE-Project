@@ -235,9 +235,9 @@
             <h2>Registered Customer Accounts (${state.users.length})</h2>
             <p class="muted" style="font-size:13px;margin:0">Live database of every customer who created an account or registered on AuraFit.</p>
           </div>
-          <div style="display:flex;gap:10px;align-items:center">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:100%">
             <input id="userSearchInput" type="search" placeholder="Search by name or email..." value="${UI.esc(state.userFilter)}"
-              style="padding:8px 14px;border-radius:10px;font-size:13px;width:240px;background:var(--bg);border:1px solid var(--border);color:var(--text)" />
+              style="padding:8px 14px;border-radius:10px;font-size:13px;width:min(240px,100%);background:var(--bg);border:1px solid var(--border);color:var(--text)" />
             <span class="pill" style="font-size:12px">${filteredUsers.length} shown</span>
           </div>
         </div>
@@ -263,7 +263,7 @@
       </section>
 
       <!-- Live Orders & Category Sales Section -->
-      <div class="cols" style="grid-template-columns:1.8fr 1fr;gap:24px">
+      <div class="cols admin-cols">
         <section class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
             <div>
