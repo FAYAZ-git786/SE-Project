@@ -13,7 +13,7 @@ function validProduct(p) {
 
 // POST /api/admin/products  { name, category, price, description, image, stock, gender }
 router.post('/products', (req, res) => {
-  if (!validProduct(req.body)) return res.status(400).json({ error: 'name, category aur price zaroori hain' });
+  if (!validProduct(req.body)) return res.status(400).json({ error: 'Name, category, and price are required.' });
   const { name, category, price, description = '', image = '', stock = 100, gender = 'unisex' } = req.body;
   const info = db
     .prepare('INSERT INTO products (name, category, price, description, image, stock, gender) VALUES (?, ?, ?, ?, ?, ?, ?)')
@@ -24,7 +24,7 @@ router.post('/products', (req, res) => {
 // POST /api/admin/products/bulk  [ {name, category, price, ...}, ... ]  (purane products import karne ke liye)
 router.post('/products/bulk', (req, res) => {
   const list = Array.isArray(req.body) ? req.body : req.body?.products;
-  if (!Array.isArray(list) || !list.length) return res.status(400).json({ error: 'Products ki array bhejein' });
+  if (!Array.isArray(list) || !list.length) return res.status(400).json({ error: 'Please provide an array of products.' });
   const ins = db.prepare('INSERT INTO products (name, category, price, description, image, stock, gender) VALUES (?, ?, ?, ?, ?, ?, ?)');
   let added = 0;
   db.transaction(() => {
@@ -40,7 +40,7 @@ router.post('/products/bulk', (req, res) => {
 // PUT /api/admin/products/:id  (jo fields bhejein wahi update hoti hain)
 router.put('/products/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ error: 'Product nahi mila' });
+  if (!current) return res.status(404).json({ error: 'Product not found.' });
   const m = { ...current, ...req.body };
   db.prepare('UPDATE products SET name=?, category=?, price=?, description=?, image=?, stock=?, gender=? WHERE id=?')
     .run(m.name, m.category, Number(m.price), m.description, m.image, Number(m.stock), m.gender || current.gender || 'unisex', current.id);
@@ -50,7 +50,7 @@ router.put('/products/:id', (req, res) => {
 // DELETE /api/admin/products/:id
 router.delete('/products/:id', (req, res) => {
   const info = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
-  if (!info.changes) return res.status(404).json({ error: 'Product nahi mila' });
+  if (!info.changes) return res.status(404).json({ error: 'Product not found.' });
   res.json({ deleted: true });
 });
 
@@ -67,9 +67,9 @@ router.get('/orders', (req, res) => {
 // PUT /api/admin/orders/:id/status  { status }
 router.put('/orders/:id/status', (req, res) => {
   const { status } = req.body || {};
-  if (!STATUSES.includes(status)) return res.status(400).json({ error: `Status in mein se ho: ${STATUSES.join(', ')}` });
+  if (!STATUSES.includes(status)) return res.status(400).json({ error: `Status must be one of: ${STATUSES.join(', ')}` });
   const info = db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, req.params.id);
-  if (!info.changes) return res.status(404).json({ error: 'Order nahi mila' });
+  if (!info.changes) return res.status(404).json({ error: 'Order not found.' });
   res.json(db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id));
 });
 

@@ -120,7 +120,7 @@ function limiter(req, res, next) {
   const now = Date.now();
     const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
     if (recent.length >= 15) {
-      return res.status(429).json({ error: 'Thori der ruk kar dobara try karein. (Rate limit)' });
+      return res.status(429).json({ error: 'Too many requests. Please wait a moment and try again.' });
     }
     recent.push(now);
     hits.set(ip, recent);
@@ -250,7 +250,7 @@ function limiter(req, res, next) {
   router.post('/chat', requireAuth, limiter, wrap(async (req, res) => {
     const message = String(req.body.message || '').trim();
     if (!message || message.length > 500) {
-      return res.status(400).json({ error: 'Message khali ya bohat lamba hai.' });
+      return res.status(400).json({ error: 'Message is empty or too long (max 500 characters).' });
     }
 
     const history = Array.isArray(req.body.history) ? req.body.history.slice(-8) : [];
@@ -261,14 +261,14 @@ function limiter(req, res, next) {
       .join('\n');
 
     const systemInstruction =
-      'Tum AuraFit online store ke friendly shopping assistant ho. ' +
-      'Customer jis language mein likhe (English ya Roman Urdu) usi mein jawab do. ' +
-      'Sirf AuraFit, products, shopping, order aur delivery se related sawalon ke jawab do; ' +
-      'baaki topics par politely mana kar do. Jawab chote rakho (4-5 lines tak). ' +
-      'Product suggest karo to sirf neeche di gayi list se, naam aur price ke saath. ' +
-      'Agar cheez list mein nahi hai to saaf kaho ke abhi available nahi. ' +
-      'Delivery, return ya price ki policy khud se invent mat karo.\n\n' +
-      `Products (ID | Name | Category | Price):\n${catalog || '(abhi list khali hai)'}`;
+      'You are the friendly shopping assistant for the AuraFit online store. ' +
+      'Always reply in clear, natural English. ' +
+      'Only answer questions related to AuraFit, products, shopping, orders, and delivery; ' +
+      'politely decline unrelated topics. Keep replies concise (4-5 lines max). ' +
+      'When suggesting products, only recommend items from the list below with their exact name and price. ' +
+      'If an item is not in the list, clearly state that it is currently unavailable. ' +
+      'Do not invent delivery, return, or pricing policies.\n\n' +
+      `Products (ID | Name | Category | Price):\n${catalog || '(catalog is currently empty)'}`;
 
     const contents = [
       ...history
@@ -433,10 +433,10 @@ function limiter(req, res, next) {
     }
 
     const promptText =
-      'Tum ek expert personal fashion stylist ho. Di gayi photo ko analyze karo (person selfie, portrait ya outfit). ' +
-      'Agar photo mein insani chehra, outfit ya style nazar aaye to valid: true rakho. ' +
+      'You are an expert personal fashion stylist. Analyze the provided photo (selfie, portrait, or outfit). ' +
+      'If the photo shows a human face, outfit, or personal style, set valid: true. ' +
       `${genderPromptInstructions}\n\n` +
-      'Sirf JSON do: ' +
+      'Return ONLY valid JSON: ' +
       '{"valid": true, ' +
       '"detected_gender": "male|female", ' +
       '"skin_tone": "fair|light|medium|olive|tan|deep|neutral", ' +
@@ -448,11 +448,11 @@ function limiter(req, res, next) {
       '"jewelry_metal": "gold|silver|rose gold", ' +
       '"style_tips": ["3 to 4 short actionable styling tips in simple English"], ' +
       '"picks": [{"id": "product ID number", "why": "one short sentence explaining why it suits their palette or aesthetic"}]}. ' +
-      'picks mein di gayi products ki list se 8 se 14 products chuno jo is person ke gender, ' +
-      'tones aur aesthetic par sab se behtareen lagen. ' +
-      'Shoes, clothing, jewelry, watches aur accessories (bags, sunglasses, belts) har category mein se kam az kam ek chuno. ' +
-      'id bilkul waisi likho jaisi list mein hai (sirf ID number). ' +
-      'Sirf tab valid: false do agar image mein koi human, face, outfit ya fashion item bilkul na ho (jaise blank page ya abstract object).\n\n' +
+      'In picks, select 8 to 14 products from the list below that best match this person\'s gender, ' +
+      'tones, and aesthetic. ' +
+      'Choose at least one item from each category: shoes, clothing, jewelry, watches, and accessories (bags, sunglasses, belts). ' +
+      'Use the exact product id from the list (only the ID number). ' +
+      'Only return valid: false if the image contains no human, face, outfit, or fashion item at all (e.g. a blank page or unrelated abstract object).\n\n' +
       `Products (ID | [Gender] Category | Name | Description):\n${catalog}`;
 
     const look = await askJSON([imagePart(req.file), { text: promptText }]);

@@ -51,7 +51,7 @@ router.get('/categories', (req, res) => {
 // GET /api/products/:id
 router.get('/:id', (req, res) => {
   const row = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
-  if (!row) return res.status(404).json({ error: 'Product nahi mila' });
+  if (!row) return res.status(404).json({ error: 'Product not found.' });
   res.json(row);
 });
 

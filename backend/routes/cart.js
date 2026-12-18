@@ -27,11 +27,11 @@ router.post('/', (req, res) => {
   const productId = Number(req.body?.productId);
   const qty = Math.max(parseInt(req.body?.quantity) || 1, 1);
   const product = db.prepare('SELECT id, stock FROM products WHERE id = ?').get(productId);
-  if (!product) return res.status(404).json({ error: 'Product nahi mila' });
+  if (!product) return res.status(404).json({ error: 'Product not found.' });
 
   const current = db.prepare('SELECT quantity FROM cart_items WHERE user_id = ? AND product_id = ?').get(req.user.id, productId);
   const newQty = (current?.quantity || 0) + qty;
-  if (newQty > product.stock) return res.status(400).json({ error: `Sirf ${product.stock} items stock mein hain` });
+  if (newQty > product.stock) return res.status(400).json({ error: `Only ${product.stock} items left in stock.` });
 
   db.prepare(
     `INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?)
@@ -44,18 +44,18 @@ router.post('/', (req, res) => {
 router.put('/:productId', (req, res) => {
   const productId = Number(req.params.productId);
   const qty = parseInt(req.body?.quantity);
-  if (Number.isNaN(qty) || qty < 0) return res.status(400).json({ error: 'Quantity sahi nahi hai' });
+  if (Number.isNaN(qty) || qty < 0) return res.status(400).json({ error: 'Invalid quantity.' });
 
   if (qty === 0) {
     db.prepare('DELETE FROM cart_items WHERE user_id = ? AND product_id = ?').run(req.user.id, productId);
     return res.json(getCart(req.user.id));
   }
   const product = db.prepare('SELECT stock FROM products WHERE id = ?').get(productId);
-  if (!product) return res.status(404).json({ error: 'Product nahi mila' });
-  if (qty > product.stock) return res.status(400).json({ error: `Sirf ${product.stock} items stock mein hain` });
+  if (!product) return res.status(404).json({ error: 'Product not found.' });
+  if (qty > product.stock) return res.status(400).json({ error: `Only ${product.stock} items left in stock.` });
 
   const info = db.prepare('UPDATE cart_items SET quantity = ? WHERE user_id = ? AND product_id = ?').run(qty, req.user.id, productId);
-  if (!info.changes) return res.status(404).json({ error: 'Ye item cart mein nahi hai' });
+  if (!info.changes) return res.status(404).json({ error: 'Item not found in cart.' });
   res.json(getCart(req.user.id));
 });
 

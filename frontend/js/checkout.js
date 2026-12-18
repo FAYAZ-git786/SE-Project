@@ -9,7 +9,7 @@
     authNotice.style.cssText = "background:var(--primary-soft);border:1px solid var(--border-accent);padding:16px;border-radius:12px;margin-bottom:20px";
     authNotice.innerHTML = `
       <div style="font-weight:700;color:var(--primary-light);font-size:15px;margin-bottom:6px">🔒 Login / Registration Required</div>
-      <p style="font-size:13.5px;margin:0 0 12px;color:var(--text)">Order place karne ke liye pehle apna account login ya register karein. Aapki cart safe rahegi!</p>
+      <p style="font-size:13.5px;margin:0 0 12px;color:var(--text)">Please log in or register an account before placing an order. Your cart items will be saved!</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn small" href="login.html?redirect=checkout.html">Log In</a>
         <a class="btn small secondary" href="register.html?redirect=checkout.html">Create New Account</a>
@@ -38,7 +38,7 @@
     e.preventDefault();
 
     if (!Auth.current() || !Auth.token()) {
-      UI.toast("Order place karne ke liye pehle login ya register karein 🔒");
+      UI.toast("Please log in or register first to place your order 🔒");
       setTimeout(() => location.href = "login.html?redirect=checkout.html", 1000);
       return;
     }
@@ -89,7 +89,7 @@
       if (res.ok) {
         serverOrder = data;
       } else if (res.status === 401) {
-        UI.toast(data.error || "Pehle login ya register karein 🔒");
+        UI.toast(data.error || "Please log in or register first 🔒");
         setTimeout(() => location.href = "login.html?redirect=checkout.html", 1000);
         return;
       }

@@ -17,7 +17,7 @@
     lockBanner.innerHTML = `
       <div>
         <div style="font-weight:700;color:var(--primary-light);font-size:15px;margin-bottom:4px">🔒 Account Required for AI Stylist</div>
-        <p style="font-size:13.5px;color:var(--text);margin:0">AI features use karne ke liye pehle Login ya Register karein.</p>
+        <p style="font-size:13.5px;color:var(--text);margin:0">Please log in or register first to use AI Stylist.</p>
       </div>
       <div style="display:flex;gap:10px">
         <a class="btn small" href="login.html?redirect=stylist.html">Log In</a>
@@ -236,7 +236,7 @@
   async function handle(file) {
     if (!file) return;
     if (!isLoggedIn) {
-      say('AI Stylist use karne ke liye pehle login ya register karein 🔒', true);
+      say('Please log in or register first to use AI Stylist 🔒', true);
       setTimeout(() => location.href = 'login.html?redirect=stylist.html', 1200);
       return;
     }

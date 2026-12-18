@@ -13,7 +13,7 @@ function withItems(orders) {
 router.post('/', requireAuth, (req, res) => {
   const { fullName, email, phone, address, city, paymentMethod, items = [] } = req.body || {};
   if (!fullName || !address || !city) {
-    return res.status(400).json({ error: 'Name, address aur city zaroori hain' });
+    return res.status(400).json({ error: 'Full name, address, and city are required.' });
   }
 
   const userId = req.user.id;
@@ -30,7 +30,7 @@ router.post('/', requireAuth, (req, res) => {
   }
 
   if (!orderList.length) {
-    return res.status(400).json({ error: 'Cart khali hai' });
+    return res.status(400).json({ error: 'Your cart is empty.' });
   }
 
   const total = orderList.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty || it.quantity) || 1), 0);
@@ -65,7 +65,7 @@ router.get('/', requireAuth, (req, res) => {
 // GET /api/orders/:id
 router.get('/:id', requireAuth, (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
-  if (!order) return res.status(404).json({ error: 'Order nahi mila' });
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
   res.json(withItems([order])[0]);
 });
 

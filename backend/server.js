@@ -21,7 +21,7 @@ app.use('/api/cart', require('./routes/cart'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/ai', require('./routes/ai'));
-app.use('/api', (req, res) => res.status(404).json({ error: 'API route nahi mila' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
 
 // Backend folder (database waghera) ko browser se kabhi serve nahi karna
 app.use('/backend', (req, res) => res.status(404).end());
@@ -32,7 +32,7 @@ app.get('/admin', (req, res) => res.redirect('/admin.html'));
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: 'Server mein masla aa gaya' });
+  res.status(500).json({ error: 'Internal server error.' });
 });
 
 app.listen(PORT, () => console.log(`AuraFit chal raha hai: http://localhost:${PORT}`));
