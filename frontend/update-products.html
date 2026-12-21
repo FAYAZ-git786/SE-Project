@@ -34,7 +34,6 @@
     </main>
 
     <script>
-        /* Keep this logic identical to build-products.js */
         const CATEGORIES = [
             { name: "Electronics", file: "electronics.html" }, { name: "Clothing", file: "clothing.html" },
             { name: "Shoes", file: "shoes.html" }, { name: "Jewelry", file: "jewelry.html" },
@@ -101,7 +100,7 @@ ${products.map(p => JSON.stringify(p)).join(",\n")}
             const byName = {};
             for (const f of ev.target.files) {
                 const parts = (f.webkitRelativePath || "").split("/");
-                if (parts.length === 2) byName[parts[1]] = f;       // files directly inside the chosen folder
+                if (parts.length === 2) byName[parts[1]] = f;
             }
             const all = [], errors = [], owner = {};
             for (const cat of CATEGORIES) {
@@ -127,6 +126,7 @@ ${products.map(p => JSON.stringify(p)).join(",\n")}
                 a.download = "products.js"; document.body.appendChild(a); a.click(); a.remove();
             });
         });
+    
     </script>
 </body>
 

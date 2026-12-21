@@ -9,7 +9,6 @@ function withItems(orders) {
   return orders.map((o) => ({ ...o, items: stmt.all(o.id) }));
 }
 
-// POST /api/orders  { fullName, email, phone, address, city, paymentMethod, items }
 router.post('/', requireAuth, (req, res) => {
   const { fullName, email, phone, address, city, paymentMethod, items = [] } = req.body || {};
   if (!fullName || !address || !city) {
@@ -20,7 +19,6 @@ router.post('/', requireAuth, (req, res) => {
   const userRow = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(userId);
   const userEmail = (email || (userRow && userRow.email) || '').toLowerCase().trim();
 
-  // Items from body or database cart
   let orderList = Array.isArray(items) && items.length ? items : [];
   if (!orderList.length && userId) {
     orderList = db.prepare(
@@ -45,7 +43,6 @@ router.post('/', requireAuth, (req, res) => {
     insItem.run(orderInfo.lastInsertRowid, it.id || null, it.name || 'Product', Number(it.price) || 0, Number(it.qty || it.quantity) || 1);
   }
 
-  // Clear database cart if existed
   if (userId) {
     db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(userId);
   }
@@ -56,13 +53,11 @@ router.post('/', requireAuth, (req, res) => {
   res.status(201).json({ ...createdOrder, items: itemsRows });
 });
 
-// GET /api/orders - Logged in user ke orders
 router.get('/', requireAuth, (req, res) => {
   const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
   res.json(withItems(orders));
 });
 
-// GET /api/orders/:id
 router.get('/:id', requireAuth, (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(req.params.id, req.user.id);
   if (!order) return res.status(404).json({ error: 'Order not found.' });

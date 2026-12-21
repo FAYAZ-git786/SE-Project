@@ -1,5 +1,3 @@
-/* AuraFit catalog helpers + categories.
-   Each category has its own page (see `file`) that holds its 10 products; js/catalog.js builds the PRODUCTS list from them. */
 const IMG = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=85`;
 
 const CATS = [
@@ -15,12 +13,8 @@ const CATS = [
   { name: "Kitchen", file: "kitchen.html", icon: "🍳", blurb: "Everyday essentials for your kitchen", cover: "1556911220-bff31c812dba" }
 ];
 
-/* Currency: all prices are in PKR */
 const money = n => "Rs " + Math.round(Number(n)).toLocaleString("en-PK");
 
-/* Look a product up by id (PRODUCTS comes from js/catalog.js) */
 const byId = id => PRODUCTS.find(p => p.id === id);
 
-/* Image paths: full links (https://...) are used as-is; anything else is treated as a path from the
-   project folder (e.g. assets/products/shoe.jpg). */
 const imgSrc = s => /^(https?:|data:|\/)/i.test(s) ? s : (document.documentElement.dataset.base || "") + s;

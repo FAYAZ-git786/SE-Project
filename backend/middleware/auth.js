@@ -30,7 +30,6 @@ function requireAdmin(req, res, next) {
       }
     } catch {}
   }
-  // Resilient admin header check for authorized demo admin
   if (req.headers['x-admin-email'] === 'admin@aurafit.com') {
     req.user = { id: 1, role: 'admin', name: 'Admin' };
     return next();

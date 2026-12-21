@@ -16,7 +16,6 @@
   }
 
   function draw() {
-    // 1. Render responsive Category Sidebar & Mobile bar
     UI.sidebar({
       active: state.cat,
       container: document.getElementById("sidebar-mount"),
@@ -24,7 +23,6 @@
       onSelect: updateCategory
     });
 
-    // 2. Render quick category chips with icons
     if (chips) {
       chips.innerHTML = [{ name: "All", icon: "🛍️" }, ...CATS].map(c => {
         const isAll = c.name === "All";
@@ -34,19 +32,16 @@
       }).join("");
     }
 
-    // 3. Filter products
     let list = Search.query(state.q).filter(p => !state.cat || p.cat === state.cat);
     if (state.sort === "low") list.sort((a, b) => a.price - b.price);
     else if (state.sort === "high") list.sort((a, b) => b.price - a.price);
     else list.sort((a, b) => Number(b.featured) - Number(a.featured));
 
-    // 4. Update count info
     if (sub) {
       sub.textContent = `${list.length} product${list.length === 1 ? "" : "s"}` +
         (state.cat ? ` in ${state.cat}` : "") + (state.q ? ` for “${state.q}”` : "");
     }
 
-    // 5. Render product grid
     if (grid) {
       grid.innerHTML = list.length ? list.map(UI.card).join("")
         : `<div class="empty" style="grid-column:1/-1"><h2>Nothing found</h2><p>Try a different word or browse every category.</p><button class="btn" type="button" id="resetCatBtn">See all products</button></div>`;

@@ -1,18 +1,4 @@
 #!/usr/bin/env node
-/*
-  AuraFit — product list builder (optional)
-  -----------------------------------------
-  Products live inside the category pages: electronics.html, clothing.html, shoes.html, jewelry.html,
-  home-decor.html, beauty.html, accessories.html (16 products each, as <article class="product"> blocks).
-
-  When you open an edited category page on your own computer, the rest of the site picks the change up
-  automatically. Run this script BEFORE you upload the site to a host or send the folder to someone:
-
-      node build-products.js
-
-  It reads all 10 category pages and rewrites js/products.js (the list visitors see).
-  No Node? Open update-products.html in your browser instead.
-*/
 const fs = require("fs");
 const path = require("path");
 
@@ -31,7 +17,6 @@ const CATEGORIES = [
   { name: "Kitchen", file: "kitchen.html" }
 ];
 
-/* ---- shared logic: keep identical to update-products.html and js/category.js ---- */
 const clean = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : NaN; };
 const decode = s => s.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")

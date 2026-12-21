@@ -1,7 +1,3 @@
-// backend/remove-sample-products.js
-// Un purane sample products ko hatata hai jinki image khali hai.
-// Chalane ka tareeqa:  terminal mein  cd backend  phir  node remove-sample-products.js
-
 const db = require('./db');
 
 const WHERE = "image IS NULL OR image = ''";

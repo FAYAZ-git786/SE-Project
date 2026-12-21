@@ -66,7 +66,6 @@ CREATE INDEX IF NOT EXISTS idx_products_gender ON products(gender);
 try {
   db.exec("ALTER TABLE products ADD COLUMN gender TEXT NOT NULL DEFAULT 'unisex'");
 } catch (e) {
-  // column already exists
 }
 
 module.exports = db;

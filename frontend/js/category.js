@@ -1,6 +1,3 @@
-/* Category page (electronics.html, clothing.html ...).
-   The products are the <article class="product"> blocks inside <section id="products">: this script reads
-   them, saves them for the rest of the site, and draws the product cards. */
 (function () {
   const section = document.getElementById("products");
   const nav = document.getElementById("catnav");
@@ -9,7 +6,6 @@
   const clean = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
   const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : NaN; };
 
-  /* 1. read the articles (keep this logic identical to build-products.js) */
   const articles = [...section.querySelectorAll("article.product")];
   const items = [], errors = [], seen = {};
   const otherIds = new Set(PRODUCTS.filter(p => p.cat !== cat.name).map(p => p.id));
@@ -36,11 +32,9 @@
     });
   });
 
-  /* 2. share with the rest of the site (home, shop, cart ...) */
   if (items.length || !errors.length) Store.set("af_cat_" + cat.name, { savedAt: Date.now(), products: items });
   buildCatalog();
 
-  /* 3. layout & sidebar */
   let layout = document.querySelector(".catalog-layout");
   if (!layout && nav && section) {
     layout = document.createElement("div");
@@ -69,7 +63,6 @@
     mobileContainer: document.getElementById("mobile-bar-mount")
   });
 
-  /* 4. draw category controls and products */
   nav.innerHTML =
     (errors.length ? `<div class="alert err"><b>Please fix this in ${UI.esc(cat.file)}:</b><br>${errors.map(UI.esc).join("<br>")}</div>` : "") +
     `<div class="tools">
@@ -98,7 +91,6 @@
   sort.addEventListener("change", draw);
   draw();
 
-  /* link from the shop / cart: electronics.html#p3 highlights that product */
   const hit = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (hit) { hit.classList.add("hit"); setTimeout(() => hit.scrollIntoView({ block: "center" }), 150); }
 })();

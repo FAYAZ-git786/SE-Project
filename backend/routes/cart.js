@@ -19,10 +19,8 @@ function getCart(userId) {
   return { items, total, count };
 }
 
-// GET /api/cart
 router.get('/', (req, res) => res.json(getCart(req.user.id)));
 
-// POST /api/cart  { productId, quantity }  (adds to existing quantity)
 router.post('/', (req, res) => {
   const productId = Number(req.body?.productId);
   const qty = Math.max(parseInt(req.body?.quantity) || 1, 1);
@@ -40,7 +38,6 @@ router.post('/', (req, res) => {
   res.status(201).json(getCart(req.user.id));
 });
 
-// PUT /api/cart/:productId  { quantity }  (sets quantity; 0 removes)
 router.put('/:productId', (req, res) => {
   const productId = Number(req.params.productId);
   const qty = parseInt(req.body?.quantity);
@@ -59,13 +56,11 @@ router.put('/:productId', (req, res) => {
   res.json(getCart(req.user.id));
 });
 
-// DELETE /api/cart/:productId
 router.delete('/:productId', (req, res) => {
   db.prepare('DELETE FROM cart_items WHERE user_id = ? AND product_id = ?').run(req.user.id, Number(req.params.productId));
   res.json(getCart(req.user.id));
 });
 
-// DELETE /api/cart  (clear)
 router.delete('/', (req, res) => {
   db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(req.user.id);
   res.json(getCart(req.user.id));

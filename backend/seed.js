@@ -1,5 +1,3 @@
-// Admin account aur sample products banata hai (sirf tab jab pehle se na hon).
-// Local par server khud chalata hai; haath se chalane ke liye: npm run seed
 const bcrypt = require('bcryptjs');
 const db = require('./db');
 

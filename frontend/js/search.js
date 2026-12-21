@@ -1,4 +1,3 @@
-/* Simple text + category search over the demo catalog */
 const Search = {
   query(text) {
     const words = String(text || "").toLowerCase().split(/\s+/).filter(Boolean);

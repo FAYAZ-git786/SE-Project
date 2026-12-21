@@ -1,8 +1,3 @@
-// backend/import-catalog.js
-// Site ke asli products (frontend/js ki SNAPSHOT list) ko database mein daalta hai.
-// Chalane ka tareeqa:  terminal mein  cd backend  phir  node import-catalog.js
-// Dobara chalane par bhi duplicate nahi bante (jo naam pehle se hai wo skip ho jata hai).
-
 const fs = require('fs');
 const path = require('path');
 const db = require('./db');
@@ -43,7 +38,6 @@ function classifyGender(p) {
 }
 
 function importCatalog() {
-  // 1) frontend/js mein wo file dhoondo jis mein `const SNAPSHOT = [` likha hai
   const jsDir = path.join(__dirname, '..', 'frontend', 'js');
   if (!fs.existsSync(jsDir)) {
     console.warn('frontend/js folder nahi mila');
@@ -73,7 +67,6 @@ function importCatalog() {
     return 0;
   }
 
-  // 2) Jo products pehle se database mein hain unhein chhor kar baqi daalo
   const have = new Set(db.prepare('SELECT name FROM products').all().map((r) => String(r.name).toLowerCase()));
   const insert = db.prepare(
     'INSERT INTO products (name, category, price, description, image, stock, gender) VALUES (?, ?, ?, ?, ?, ?, ?)'

@@ -1,4 +1,3 @@
-// AuraFit Admin Dashboard — Live Server & SQLite Database Connected
 (async function () {
   const root = document.getElementById("adminContent");
   if (!root) return;
@@ -53,7 +52,6 @@
     return;
   }
 
-  // Sync any previous localStorage users/orders into the live SQLite database once
   async function syncLocalToDb() {
     const localUsers = Store.get("af_users", []);
     const localOrders = Store.get("af_orders", []);
@@ -108,20 +106,17 @@
       ? stats.pendingOrders
       : state.orders.filter(o => (o.status || '').toLowerCase() === 'pending').length;
 
-    // Filter users
     const filteredUsers = state.users.filter(u => {
       if (!state.userFilter) return true;
       const q = state.userFilter.toLowerCase();
       return (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
     });
 
-    // Filter orders
     const filteredOrders = state.orders.filter(o => {
       if (state.orderStatusFilter === 'all') return true;
       return (o.status || '').toLowerCase() === state.orderStatusFilter.toLowerCase();
     });
 
-    // Sales by Category calculation
     const byCat = {};
     state.orders.forEach(o => {
       if ((o.status || '').toLowerCase() === 'cancelled') return;
@@ -132,7 +127,6 @@
     });
     const maxCat = Math.max(1, ...Object.values(byCat));
 
-    // Users Table Rows
     const userRows = filteredUsers.map(u => {
       const userId = '#' + u.id;
       const roleTag = u.role === 'admin'
@@ -153,7 +147,6 @@
         </tr>`;
     }).join("");
 
-    // Orders Table Rows
     const orderRows = filteredOrders.map(o => {
       const orderCode = 'AF' + String(o.id).padStart(5, '0');
       const customerName = o.full_name || 'Customer';
@@ -354,7 +347,6 @@
       });
     }
 
-    // Status change listener
     root.querySelectorAll(".status-sel").forEach(sel => {
       sel.addEventListener("change", async (e) => {
         const orderId = e.target.dataset.orderId;
@@ -384,9 +376,7 @@
   await loadData();
   render();
 
-  // Background auto-refresh every 12 seconds so dashboard remains live
   setInterval(async () => {
-    // Only refresh if user is not actively typing in the search box
     const searchInput = document.getElementById("userSearchInput");
     if (searchInput && document.activeElement === searchInput) return;
     await loadData();

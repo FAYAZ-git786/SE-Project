@@ -1,7 +1,3 @@
-// backend/routes/ai.js
-// AuraFit AI routes: /chat, /image-search, /stylist
-// Setup: npm install @google/genai multer dotenv
-
 const express = require('express');
 const multer = require('multer');
 const { GoogleGenAI } = require('@google/genai');
@@ -10,7 +6,6 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Fallback models in case primary model is unavailable
 const MODELS = [...new Set([
   process.env.GEMINI_MODEL,
   'gemini-3.5-flash-lite',
@@ -22,7 +17,6 @@ const MODELS = [...new Set([
 
 const CURRENCY = 'Rs';
 
-// Gender categorization helpers for styling recommendations
 const FEMALE_KEYWORDS = [
   /\b(dress|dresses|floral dress|maxi|gown|frock)\b/i,
   /\b(skirt|skirts)\b/i,
@@ -83,9 +77,6 @@ function isProductAllowedForGender(p, targetGender) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// 1) PRODUCTS: aapke database ki products table se
-// ---------------------------------------------------------------------------
 async function getProducts() {
   const rows = db.prepare('SELECT * FROM products').all();
   return rows.map((p) => ({
@@ -101,9 +92,6 @@ async function getProducts() {
   }));
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 let client;
 function getClient() {
   if (!process.env.GEMINI_API_KEY) {
@@ -113,7 +101,6 @@ function getClient() {
   return client;
 }
 
-// Free tier rate limiter (15 requests per minute per IP)
 const hits = new Map();
 function limiter(req, res, next) {
   const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
@@ -191,7 +178,6 @@ function limiter(req, res, next) {
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  // Try configured and fallback Gemini models, with a brief retry on transient 429/503
   async function generateWithFallback({ contents, config }) {
     let lastErr = null;
     const busyModels = [];
@@ -222,7 +208,6 @@ function limiter(req, res, next) {
     throw lastErr;
   }
 
-  // Gemini se JSON mangwane ka helper with model fallback
   async function askJSON(parts) {
     const response = await generateWithFallback({
       contents: [{ role: 'user', parts }],
@@ -244,9 +229,6 @@ function limiter(req, res, next) {
   const text = (p) => [p.name, p.category, p.color, ...(p.tags || [])].join(' ').toLowerCase();
   const cat = (p) => String(p.category || '').toLowerCase();
 
-  // ---------------------------------------------------------------------------
-  // 2) CHATBOT
-  // ---------------------------------------------------------------------------
   router.post('/chat', requireAuth, limiter, wrap(async (req, res) => {
     const message = String(req.body.message || '').trim();
     if (!message || message.length > 500) {
@@ -287,9 +269,6 @@ function limiter(req, res, next) {
     return res.json({ reply: response.text });
   }));
 
-  // ---------------------------------------------------------------------------
-  // 2B) AI VOICE ASSISTANT (conversational + cart & order actions)
-  // ---------------------------------------------------------------------------
   const ALLOWED_VOICE_PAGES = new Set([
     'index.html', 'shop.html', 'cart.html', 'checkout.html', 'orders.html',
     'stylist.html', 'image-search.html', 'shoes.html', 'clothing.html',
@@ -429,9 +408,6 @@ function limiter(req, res, next) {
     return res.json({ reply, lang, actions: safeActions });
   }));
 
-  // ---------------------------------------------------------------------------
-  // 3) IMAGE-BASED PRODUCT SEARCH
-  // ---------------------------------------------------------------------------
   router.post('/image-search', requireAuth, limiter, upload.single('image'), wrap(async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'Please upload a JPG, PNG or WebP image (up to 4MB).' });
@@ -458,7 +434,6 @@ function limiter(req, res, next) {
       found.item_type,
     ].filter(Boolean);
 
-    // Tokenize multi-word strings into individual keywords
     const tokens = [...new Set(
       rawKeywords
         .flatMap((k) => String(k).toLowerCase().split(/[\s,/-]+/))
@@ -475,14 +450,11 @@ function limiter(req, res, next) {
         const pCat = cat(p);
         const pName = String(p.name || '').toLowerCase();
 
-        // Category matching
         if (catStr && pCat.includes(catStr)) score += 5;
 
-        // Item type matching in product name or text
         if (itemType && pName.includes(itemType)) score += 4;
         else if (itemType && pText.includes(itemType)) score += 2;
 
-        // Token matching
         tokens.forEach((t) => {
           if (pName.includes(t)) score += 2;
           else if (pText.includes(t)) score += 1;
@@ -495,7 +467,6 @@ function limiter(req, res, next) {
       .slice(0, 12)
       .map((x) => x.p);
 
-    // Fallbacks if scoring was empty
     let results = scored;
     if (!results.length && catStr) {
       results = products.filter((p) => cat(p).includes(catStr)).slice(0, 8);
@@ -517,9 +488,6 @@ function limiter(req, res, next) {
     });
   }));
 
-  // ---------------------------------------------------------------------------
-  // 4) AI PERSONAL STYLIST
-  // ---------------------------------------------------------------------------
   const GROUPS = {
     shoes: (p) => cat(p).includes('shoe'),
     clothes: (p) => cat(p).includes('cloth'),
@@ -540,7 +508,6 @@ function limiter(req, res, next) {
 
     const allProducts = await getProducts();
 
-    // If gender is explicitly known (men or women), pre-filter catalog so Gemini only sees compatible items
     const availableProducts = isAutoGender
       ? allProducts
       : allProducts.filter((p) => isProductAllowedForGender(p, userGender));
@@ -605,7 +572,6 @@ function limiter(req, res, next) {
       });
     }
 
-    // Determine final target gender
     let targetGender = userGender;
     const detected = String(look.detected_gender || look.gender || '').toLowerCase();
     if (isAutoGender) {
@@ -635,7 +601,6 @@ function limiter(req, res, next) {
         .map((x) => ({ ...x.p, why: x.why || 'Complements your skin tone and recommended palette.' }));
 
       if (!chosen.length) {
-        // Fallback ranking strictly filtered by gender
         const ranked = allProducts
           .filter((p) => belongs(p) && isProductAllowedForGender(p, targetGender) && !used.has(p.id))
           .map((p) => {
@@ -659,7 +624,6 @@ function limiter(req, res, next) {
     res.json({ analysis: look, recommendations });
   }));
 
-  // Upload errors
   router.use((err, req, res, next) => {
     res.status(400).json({
       error: err.code === 'LIMIT_FILE_SIZE' ? 'Image must be under 4MB.' : 'Invalid upload request.',

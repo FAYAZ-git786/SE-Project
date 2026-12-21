@@ -1,11 +1,8 @@
-/* Shared UI: header, footer, product cards, toast.
-   BASE is "" on normal pages and "../" on pages inside /products (set via <html data-base="../">). */
 const BASE = document.documentElement.dataset.base || "";
 
 const UI = {
   esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
 
-  /* opts.link === false: no links (used on the category page itself); opts.anchor: give the card id="<product id>" */
   card(p, opts) {
     const link = !(opts && opts.link === false), anchor = opts && opts.anchor;
     const href = BASE + p.url, out = p.inStock === false;
@@ -95,7 +92,6 @@ const UI = {
     const activeIcon = isAll ? "🛍️" : (currentCatObj ? currentCatObj.icon : "✦");
     const activeName = isAll ? "All Products" : (currentCatObj ? currentCatObj.name : active);
 
-    // 1. Mobile toggle bar
     if (mobileContainer) {
       mobileContainer.innerHTML = `
         <div class="mobile-cat-bar">
@@ -115,7 +111,6 @@ const UI = {
         </div>`;
     }
 
-    // 2. Categories List HTML
     const allCount = getCount("All");
     const categoriesHtml = CATS.map(c => {
       const on = c.name === active;
@@ -199,7 +194,6 @@ const UI = {
       </aside>
       <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>`;
 
-    // 3. Attach interactive events
     const sidebarEl = document.getElementById("categorySidebar");
     const backdropEl = document.getElementById("sidebarBackdrop");
     const toggleBtn = document.getElementById("sidebarToggleBtn");
@@ -235,7 +229,6 @@ const UI = {
       });
     }
 
-    // Handle clicks inside sidebar
     if (sidebarEl) {
       sidebarEl.onclick = (e) => {
         const link = e.target.closest(".cat-link");
@@ -302,7 +295,6 @@ const UI = {
       location.href = BASE + "shop.html" + (q ? "?q=" + encodeURIComponent(q) : "");
     });
     document.addEventListener("cart:change", UI.badge);
-    // image fallback (capture phase because error does not bubble)
     document.addEventListener("error", e => {
       const i = e.target;
       if (i.tagName === "IMG" && i.dataset.fb && i.src !== i.dataset.fb) i.src = i.dataset.fb;

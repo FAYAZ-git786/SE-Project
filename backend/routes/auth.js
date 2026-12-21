@@ -6,7 +6,6 @@ const { sign, requireAuth } = require('../middleware/auth');
 const router = express.Router();
 const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-// POST /api/auth/register  { name, email, password }
 router.post('/register', (req, res) => {
   const { name, email, password } = req.body || {};
   if (!name || !email || !password) return res.status(400).json({ error: 'Name, email, and password are required.' });
@@ -25,7 +24,6 @@ router.post('/register', (req, res) => {
   res.status(201).json({ token: sign(user), user });
 });
 
-// POST /api/auth/login  { email, password }
 router.post('/login', (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
@@ -38,7 +36,6 @@ router.post('/login', (req, res) => {
   res.json({ token: sign(user), user });
 });
 
-// GET /api/auth/me
 router.get('/me', requireAuth, (req, res) => {
   const row = db.prepare('SELECT id, name, email, role FROM users WHERE id = ?').get(req.user.id);
   if (!row) return res.status(404).json({ error: 'User not found.' });

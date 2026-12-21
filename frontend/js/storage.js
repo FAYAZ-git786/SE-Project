@@ -1,4 +1,3 @@
-/* Safe localStorage wrapper */
 const Store = {
   get(key, fallback) {
     try {
@@ -7,14 +6,13 @@ const Store = {
     } catch (e) { return fallback; }
   },
   set(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or blocked */ }
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {  }
   },
   remove(key) {
     try { localStorage.removeItem(key); } catch (e) { }
   }
 };
 
-/* Smart API Base: detects if page is opened via VS Code Live Server or custom port and directs to backend */
 const API_BASE = (function () {
   if (typeof window !== 'undefined' && window.location) {
     const port = window.location.port;

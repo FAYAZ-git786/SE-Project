@@ -1,7 +1,3 @@
-// frontend/ai-client.js
-// AuraFit AI Client: Compact Voice Assistant (Male & Female voices + English/Roman Urdu +
-// full shopping/order execution), Chatbot widget, Image Search, and AI Stylist helpers.
-
 (function () {
   if (window.AuraAI) return;
 
@@ -72,9 +68,6 @@
     });
   }
 
-  // ------------------------------------------------------------------
-  // Voice Preferences, Language (EN/UR) & Dual-Voice TTS (Female / Male)
-  // ------------------------------------------------------------------
   const VOICE_GENDER_KEY = 'af_voice_gender';
   const VOICE_TTS_KEY = 'af_voice_tts';
   const VOICE_AUTO_KEY = 'af_voice_handsfree';
@@ -128,7 +121,6 @@
     const isUrdu = langHint === 'ur' || looksLikeRomanUrdu(s);
     if (!isUrdu) return { text: s, isUrdu: false };
 
-    // Phonetic smoothing for Roman Urdu so standard English/South-Asian TTS reads clearly
     const replacements = [
       [/\bmein\b/gi, 'may'],
       [/\bhai\b/gi, 'hay'],
@@ -264,9 +256,6 @@
     },
   };
 
-  // ------------------------------------------------------------------
-  // Compact Chat + AI Voice Assistant UI (keeps products visible!)
-  // ------------------------------------------------------------------
   const PRIMARY = 'var(--primary, #3B82F6)';
   const PRIMARY_HOVER = 'var(--primary-hover, #2563EB)';
   const PRIMARY_LIGHT = 'var(--primary-light, #60A5FA)';
@@ -620,9 +609,6 @@
     if (box.classList.contains('open') && checkAuth()) input.focus();
   });
 
-  // ------------------------------------------------------------------
-  // Product Resolver & Store / Order Action Execution
-  // ------------------------------------------------------------------
   function findFrontendProduct(action) {
     if (typeof PRODUCTS === 'undefined' || !Array.isArray(PRODUCTS)) return null;
     if (action.productId) {
@@ -882,9 +868,6 @@
     if (e.key === 'Enter') submitCommand(undefined, false);
   });
 
-  // ------------------------------------------------------------------
-  // Web Speech API Recognition (Microphone Input)
-  // ------------------------------------------------------------------
   const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
   function stopListening() {

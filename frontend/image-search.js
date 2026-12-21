@@ -1,5 +1,3 @@
-/* Search by photo: upload -> /api/ai/image-search -> matching products.
-   Uses the page elements #drop, #photo, #preview and #results from image-search.html. */
 (function () {
   const drop = document.getElementById('drop');
   const input = document.getElementById('photo');

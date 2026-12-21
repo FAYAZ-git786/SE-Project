@@ -1,16 +1,3 @@
-// backend/sync-catalog.js
-// Database ke products ko frontend ki nayi list (frontend/js/products.js) ke mutabiq kar deta hai:
-//   - naye products add karta hai
-//   - jo naam pehle se hain unki price/photo/description/category update karta hai
-//   - jo products nayi list mein nahi hain (purane products) hata deta hai
-//
-// Pehle bina kuch badle sirf dikhane ke liye (dry run):   node sync-catalog.js
-// Asal mein lagane ke liye:                                node sync-catalog.js --apply
-// Agar apne haath se admin panel se banaye products na hatane hon:  node sync-catalog.js --apply --keep-extra
-//
-// --apply se pehle database ki backup copy khud ban jati hai (aurafit.backup-...db).
-// Users, orders aur accounts ko ye script haath nahi lagata.
-
 const fs = require('fs');
 const path = require('path');
 const db = require('./db');
@@ -18,7 +5,6 @@ const db = require('./db');
 const APPLY = process.argv.includes('--apply');
 const KEEP_EXTRA = process.argv.includes('--keep-extra');
 
-// 1) frontend/js mein wo file dhoondo jis mein `const SNAPSHOT = [` likha hai
 const jsDir = path.join(__dirname, '..', 'frontend', 'js');
 let list = null;
 for (const file of fs.readdirSync(jsDir).filter((n) => n.endsWith('.js'))) {
@@ -36,7 +22,6 @@ if (!list || !list.length) {
     process.exit(1);
 }
 
-// HTML ka &amp; saaf karo (nahi to photo ke link mein &amp; reh jata hai)
 const clean = (s) => String(s == null ? '' : s).replace(/&amp;/g, '&');
 const key = (s) => clean(s).trim().toLowerCase();
 
@@ -50,10 +35,9 @@ const wanted = list.map((p) => ({
 }));
 const wantedKeys = new Set(wanted.map((w) => key(w.name)));
 
-// 2) Database mein abhi kya hai
 const rows = db.prepare('SELECT id, name, category, price, description, image, stock FROM products ORDER BY id').all();
 const firstByName = new Map();
-const extras = []; // nayi list mein nahi, ya same naam ki duplicate rows
+const extras = [];
 for (const r of rows) {
     const k = key(r.name);
     if (wantedKeys.has(k) && !firstByName.has(k)) firstByName.set(k, r);
@@ -90,8 +74,7 @@ if (!APPLY) {
     process.exit(0);
 }
 
-// 3) Backup, phir changes
-try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) { /* ignore */ }
+try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (e) {  }
 const dbFile = path.join(__dirname, 'aurafit.db');
 const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
 const backup = path.join(__dirname, 'aurafit.backup-' + stamp + '.db');

@@ -11,7 +11,6 @@ function validProduct(p) {
   return p && p.name && p.category && p.price !== undefined && !Number.isNaN(Number(p.price));
 }
 
-// POST /api/admin/products  { name, category, price, description, image, stock, gender }
 router.post('/products', (req, res) => {
   if (!validProduct(req.body)) return res.status(400).json({ error: 'Name, category, and price are required.' });
   const { name, category, price, description = '', image = '', stock = 100, gender = 'unisex' } = req.body;
@@ -21,7 +20,6 @@ router.post('/products', (req, res) => {
   res.status(201).json(db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid));
 });
 
-// POST /api/admin/products/bulk  [ {name, category, price, ...}, ... ]  (purane products import karne ke liye)
 router.post('/products/bulk', (req, res) => {
   const list = Array.isArray(req.body) ? req.body : req.body?.products;
   if (!Array.isArray(list) || !list.length) return res.status(400).json({ error: 'Please provide an array of products.' });
@@ -37,7 +35,6 @@ router.post('/products/bulk', (req, res) => {
   res.status(201).json({ added, skipped: list.length - added });
 });
 
-// PUT /api/admin/products/:id  (jo fields bhejein wahi update hoti hain)
 router.put('/products/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
   if (!current) return res.status(404).json({ error: 'Product not found.' });
@@ -47,14 +44,12 @@ router.put('/products/:id', (req, res) => {
   res.json(db.prepare('SELECT * FROM products WHERE id = ?').get(current.id));
 });
 
-// DELETE /api/admin/products/:id
 router.delete('/products/:id', (req, res) => {
   const info = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
   if (!info.changes) return res.status(404).json({ error: 'Product not found.' });
   res.json({ deleted: true });
 });
 
-// GET /api/admin/orders?status=pending
 router.get('/orders', (req, res) => {
   const { status } = req.query;
   const orders = status
@@ -64,7 +59,6 @@ router.get('/orders', (req, res) => {
   res.json(orders.map((o) => ({ ...o, items: stmt.all(o.id) })));
 });
 
-// PUT /api/admin/orders/:id/status  { status }
 router.put('/orders/:id/status', (req, res) => {
   const { status } = req.body || {};
   if (!STATUSES.includes(status)) return res.status(400).json({ error: `Status must be one of: ${STATUSES.join(', ')}` });
@@ -73,7 +67,6 @@ router.put('/orders/:id/status', (req, res) => {
   res.json(db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id));
 });
 
-// GET /api/admin/users
 router.get('/users', (req, res) => {
   const users = db.prepare(`
     SELECT u.id, u.name, u.email, u.role, u.created_at,
@@ -85,7 +78,6 @@ router.get('/users', (req, res) => {
   res.json(users);
 });
 
-// GET /api/admin/stats
 router.get('/stats', (req, res) => {
   const totalUsers = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
   const customerCount = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'customer'").get().n;
@@ -110,7 +102,6 @@ router.get('/stats', (req, res) => {
   });
 });
 
-// POST /api/admin/sync-local (Migrates any offline localStorage users/orders into SQLite)
 router.post('/sync-local', (req, res) => {
   const { users = [], orders = [] } = req.body || {};
   let usersAdded = 0;

@@ -1,5 +1,3 @@
-/* AI Stylist: photo -> /api/ai/stylist -> colours, shoes and accessories that suit you.
-   Uses #drop, #photo and #results from stylist.html. */
 (function () {
   const drop = document.getElementById('drop');
   const input = document.getElementById('photo');
@@ -163,7 +161,6 @@
     const recs = data.recommendations || {};
     const box = el('div');
 
-    // Upar: photo aur look analysis
     const top = el('div');
     top.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;align-items:start';
     const img = el('img');
@@ -203,7 +200,6 @@
     top.append(img, info);
     box.appendChild(top);
 
-    // Neeche: Recommended products
     GROUPS.forEach(([key, label]) => {
       const list = recs[key] || [];
       if (!list.length) return;

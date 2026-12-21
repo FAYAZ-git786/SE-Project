@@ -1,4 +1,3 @@
-/* Cart stored in localStorage as [{id, qty}] */
 const Cart = {
   FREE_SHIP_OVER: 15000,
   SHIPPING: 250,

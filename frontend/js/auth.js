@@ -1,4 +1,3 @@
-/* Real Database Auth + localStorage sync */
 const Auth = {
   ADMIN: { name: "Admin", email: "admin@aurafit.com", password: "Admin@123", admin: true },
   users() { return Store.get("af_users", []); },

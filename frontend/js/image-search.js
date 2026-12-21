@@ -1,5 +1,3 @@
-/* Search by photo: upload -> /api/ai/image-search -> matching products.
-   Uses the page elements #drop, #photo, #preview and #results from image-search.html. */
 (function () {
   const drop = document.getElementById('drop');
   const input = document.getElementById('photo');
@@ -50,7 +48,6 @@
   }
 
   function card(p) {
-    // Try to match with local catalog item for cart and category links
     const catalogItem = typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS)
       ? PRODUCTS.find((x) => x.name.toLowerCase() === String(p.name || '').toLowerCase() || String(x.id) === String(p.id))
       : null;
@@ -135,7 +132,6 @@
     if (window.AuraAI && typeof window.AuraAI.imageSearch === 'function') {
       return await window.AuraAI.imageSearch(file);
     }
-    // Direct fetch fallback
     const form = new FormData();
     form.append('image', file);
     const headers = {};

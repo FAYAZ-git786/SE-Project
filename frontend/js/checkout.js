@@ -97,7 +97,6 @@
       console.warn("Backend order sync error:", err);
     }
 
-    // Local copy for instant receipt on orders.html
     const localOrder = {
       id: serverOrder ? "AF" + String(serverOrder.id).padStart(5, '0') : "AF" + Date.now().toString().slice(-7),
       date: new Date().toISOString(),
